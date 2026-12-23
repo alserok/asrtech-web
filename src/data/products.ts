@@ -32,7 +32,7 @@ export const products: ProductMeta[] = [
   },
   {
     slug: 'canvy',
-    status: 'in-development',
+    status: 'in-design',
     path: 'products/canvy',
     repoUrl: 'https://github.com/alserok/canvy',
     docsUrl: 'https://github.com/alserok/canvy#documentation',
