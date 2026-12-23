@@ -1,0 +1,26 @@
+---
+import { locales, localeLabel, localePath, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  /** Locale-agnostic page path, e.g. '' or 'products/lightrail'. */
+  path?: string;
+  label?: string;
+}
+
+const { locale, path = '', label = 'Language' } = Astro.props;
+---
+
+<nav class="lang-switch" aria-label={label}>
+  {
+    locales.map((l) => (
+      <a
+        href={localePath(l, path)}
+        hreflang={l}
+        aria-current={l === locale ? 'page' : undefined}
+      >
+        {localeLabel(l)}
+      </a>
+    ))
+  }
+</nav>

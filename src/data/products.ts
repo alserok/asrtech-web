@@ -1,0 +1,37 @@
+export type ProductStatus = 'in-development' | 'released' | 'planned';
+
+export interface ProductMeta {
+  /** URL slug: /products/<slug> */
+  slug: string;
+  status: ProductStatus;
+  /** Path to the section on the home page (unused for now, single product). */
+  path: string;
+  repoUrl: string;
+  docsUrl: string;
+  dockerUrl: string;
+  /** Language-neutral metadata chips shown on the product page. */
+  chips: string[];
+  /** Items not yet implemented — language-neutral protocol/feature names. */
+  roadmap: string[];
+}
+
+/**
+ * Single source of truth for product metadata.
+ * Localized copy lives in src/i18n/{en,ru,es}.ts under `lightrail`.
+ */
+export const products: ProductMeta[] = [
+  {
+    slug: 'lightrail',
+    status: 'in-development',
+    path: 'products/lightrail',
+    repoUrl: 'https://github.com/alserok/lightrail',
+    docsUrl: 'https://github.com/alserok/lightrail#documentation',
+    dockerUrl: 'https://hub.docker.com/r/alserok/lightrail',
+    chips: ['Go 1.27', 'Apache-2.0', 'Sidecar', 'HTTP/1.x'],
+    roadmap: ['HTTP/2', 'gRPC', 'SQL', 'WebSocket'],
+  },
+];
+
+export function getProduct(slug: string): ProductMeta | undefined {
+  return products.find((p) => p.slug === slug);
+}

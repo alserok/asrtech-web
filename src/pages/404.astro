@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { getDict, localePath, type Locale } from '../i18n';
+
+const locale: Locale = 'en';
+const dict = getDict(locale);
+---
+
+<Base
+  locale={locale}
+  title={dict.meta.notFoundTitle}
+  description={dict.meta.homeDescription}
+>
+  <section class="not-found">
+    <div class="container">
+      <h1>404</h1>
+      <p>{dict.meta.notFoundTitle}</p>
+      <a class="btn btn-primary" href={localePath(locale)}>
+        {dict.hero.ctaPrimary}
+      </a>
+    </div>
+  </section>
+</Base>

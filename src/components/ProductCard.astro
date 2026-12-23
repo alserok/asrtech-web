@@ -1,0 +1,67 @@
+---
+import ProductIcon from './ProductIcon.astro';
+
+interface Props {
+  href: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  blurb: string;
+  statusLabel: string;
+  viewLabel: string;
+  /** GitHub star count, baked in at build time. Null = unknown (no chip). */
+  stars?: number | null;
+  /** Accessible label for the star chip, e.g. "GitHub stars". */
+  starsLabel?: string;
+}
+
+const {
+  href,
+  slug,
+  name,
+  tagline,
+  blurb,
+  statusLabel,
+  viewLabel,
+  stars = null,
+  starsLabel = 'GitHub stars',
+} = Astro.props;
+---
+
+<a class="product-card" href={href}>
+  <div class="product-card-top">
+    <ProductIcon slug={slug} />
+    <div class="product-card-meta">
+      {
+        stars !== null && (
+          <span class="star-chip" aria-label={`${stars} ${starsLabel}`}>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2.5l2.9 6.06 6.6.74-4.9 4.44 1.35 6.5L12 17.13l-5.95 3.11 1.35-6.5-4.9-4.44 6.6-.74L12 2.5z" />
+            </svg>
+            {stars}
+          </span>
+        )
+      }
+      <span class="badge">{statusLabel}</span>
+    </div>
+  </div>
+
+  <h3>{name}</h3>
+  <p class="tagline">{tagline}</p>
+  <p class="blurb">{blurb}</p>
+
+  <span class="card-link">
+    {viewLabel}
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12h14M13 6l6 6-6 6"></path>
+    </svg>
+  </span>
+</a>

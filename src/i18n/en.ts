@@ -1,0 +1,127 @@
+export const en = {
+  meta: {
+    siteName: 'asrtech',
+    homeTitle: 'asrtech — minimal software for engineers',
+    homeDescription:
+      'Small, focused, open-source tools for engineers. Start with Lightrail: the network boundary for AI agents.',
+    notFoundTitle: 'Page not found — asrtech',
+  },
+  a11y: {
+    skipToContent: 'Skip to content',
+    themeToggle: 'Toggle color theme',
+    languageSwitcher: 'Language',
+    logoHome: 'asrtech — home',
+  },
+  nav: {
+    products: 'Products',
+    github: 'GitHub',
+  },
+  hero: {
+    eyebrow: 'Software hub',
+    title: 'Minimal software, built to be trusted.',
+    subtitle:
+      'asrtech builds small, focused tools for engineers. Every product is open source, documented, and ships as a single binary with no surprises.',
+    ctaPrimary: 'Browse products',
+    ctaSecondary: 'View on GitHub',
+  },
+  principles: {
+    heading: 'Principles',
+    items: [
+      {
+        title: 'Open source first',
+        text: 'Source, issues, and roadmap live in the open. You can read the code before you trust it.',
+      },
+      {
+        title: 'Minimal by default',
+        text: 'One binary, one config file, no control plane. Nothing you did not ask for.',
+      },
+      {
+        title: 'Fail closed',
+        text: 'When a policy cannot be evaluated, the request is refused — never silently forwarded.',
+      },
+    ],
+  },
+  products: {
+    heading: 'Products',
+    subheading: 'Open-source tools with one clear job each.',
+    viewDetails: 'View details',
+    starsLabel: 'GitHub stars',
+    status: {
+      'in-development': 'In development',
+      released: 'Released',
+      planned: 'Planned',
+    } as Record<string, string>,
+  },
+  footer: {
+    tagline: 'Minimal software for engineers.',
+    productsLabel: 'Products',
+    rights: '© 2026 asrtech. All rights reserved.',
+    builtWith: 'Built with Astro.',
+  },
+  product: {
+    backToProducts: 'All products',
+    repository: 'GitHub repository',
+    dockerImage: 'Docker image',
+    dockerPull: 'Pull the image',
+    docs: 'Documentation',
+    overview: 'Overview',
+    capabilities: 'Capabilities',
+    releases: 'Releases',
+    releasesEmpty:
+      'No releases yet — the first one will appear here as soon as it ships.',
+    releasesViewAll: 'All releases on GitHub',
+    preRelease: 'Pre-release',
+    quickStart: 'Quick start',
+    docker: 'Docker',
+    statusTitle: 'Status',
+    statusNote:
+      'Lightrail is under active development. The core path works today; HTTP/2, gRPC, SQL and WebSocket support are on the way.',
+    notYetTitle: 'Not yet implemented',
+    copy: 'Copy',
+    copied: 'Copied',
+    dockerNote:
+      'The image is built from a distroless base as a non-root user. Tags are published together with releases.',
+    callout: 'It fails closed. An unmatched destination, a missing secret, or a payload it cannot inspect is refused — never forwarded.',
+  },
+  lightrail: {
+    name: 'Lightrail',
+    tagline: 'The network boundary for AI agents.',
+    summary:
+      'Allowlist every outbound connection, broker secrets at request time, validate and redact every payload — one static binary, no control plane.',
+    description: [
+      'An AI agent will happily send your API key to a domain it hallucinated, or leak credentials in a JSON body nobody ever inspected. You cannot fix this inside the application — the agent writes its own requests. The only place left to govern them is the network boundary.',
+      'Lightrail runs as a sidecar in the same network namespace and captures outbound TCP transparently — no Envoy, no Istio, no changes to your app or your agent. Rules, secrets, schemas and masking are described in YAML and travel through GitOps or CI.',
+    ],
+    features: [
+      {
+        title: 'Egress allowlisting',
+        text: 'Rules match on host or TLS SNI — exact, wildcard, or regexp. No match means denied, and an empty config denies everything.',
+      },
+      {
+        title: 'Secret brokering',
+        text: 'References like vault://… are resolved at request time and injected into a header, query param, or JSON path. Values never land in config, logs, or the prompt.',
+      },
+      {
+        title: 'Payload validation',
+        text: 'The entire request body is checked against JSON Schema — JSON-RPC and MCP envelopes included.',
+      },
+      {
+        title: 'PII redaction',
+        text: 'Headers, query params, JSON paths, custom regexes, and seven built-in detectors scrub PII on the way out and on the way back.',
+      },
+      {
+        title: 'Response caching',
+        text: 'Per-rule caching in-process, Redis, or embedded on-disk. A runtime cache failure degrades to a miss, never a block.',
+      },
+      {
+        title: 'OpenTelemetry tracing',
+        text: 'Every decision is traced over OTLP with stable JSON error codes you can alert on.',
+      },
+    ],
+    quickStart:
+      '# 1. Check that a config parses — works on any OS\ngo run ./cmd/lightrail/cli config validate --config examples/config.yaml\n\n# 2. Run the sidecar against it\ngo run ./cmd/lightrail/sidecar --config examples/config.yaml',
+    dockerPull: 'docker pull alserok/lightrail:latest',
+  },
+};
+
+export type Dict = typeof en;

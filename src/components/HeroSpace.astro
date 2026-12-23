@@ -1,0 +1,63 @@
+---
+/**
+ * Space background for the home hero.
+ *
+ * - a procedural three.js starfield with depth parallax (pointer-driven
+ *   camera drift + slow rotation), recolored live on theme change
+ *   (loaded lazily so three.js never blocks first paint)
+ * - DOM glow layers that drift at different speeds on scroll (parallax)
+ *
+ * Everything degrades gracefully: without WebGL the glow layers remain,
+ * and with prefers-reduced-motion both effects render a static frame.
+ */
+---
+
+<div class="hero-space" aria-hidden="true">
+  <canvas class="hero-space__canvas" id="hero-space-canvas"></canvas>
+  <div class="hero-space__glow hero-space__glow--a" data-parallax="0.16"></div>
+  <div class="hero-space__glow hero-space__glow--b" data-parallax="0.3"></div>
+</div>
+
+<script>
+  const canvas = document.getElementById(
+    'hero-space-canvas',
+  ) as HTMLCanvasElement | null;
+  const space = document.querySelector('.hero-space');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------------- DOM parallax (works without WebGL) ---------------- */
+  if (space && !reduced) {
+    const layers = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-parallax]'),
+    );
+    let queued = false;
+    const apply = () => {
+      queued = false;
+      const y = window.scrollY;
+      for (const el of layers) {
+        const f = Number(el.dataset.parallax ?? 0);
+        el.style.transform = `translate3d(0, ${(y * f).toFixed(2)}px, 0)`;
+      }
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!queued) {
+          queued = true;
+          requestAnimationFrame(apply);
+        }
+      },
+      { passive: true },
+    );
+  }
+
+  /* ------------------------- 3D starfield ------------------------- */
+  if (canvas) {
+    import('../scripts/starfield')
+      .then(({ initStarfield }) => initStarfield(canvas, reduced))
+      .catch((err) => {
+        // No WebGL — the CSS glow layers still provide the backdrop.
+        console.warn('hero starfield disabled:', err);
+      });
+  }
+</script>

@@ -1,0 +1,398 @@
+---
+import ProductIcon from '../ProductIcon.astro';
+import { getDict, localePath, type Locale } from '../../i18n';
+import type { ProductMeta } from '../../data/products';
+import { fetchReleases } from '../../lib/github';
+
+interface Props {
+  locale: Locale;
+  product: ProductMeta;
+}
+
+const { locale, product } = Astro.props;
+const dict = getDict(locale);
+const copy = dict.lightrail;
+
+/** Releases baked in at build time — empty list means "none yet" (or offline). */
+const releases = await fetchReleases(product.repoUrl);
+
+/** Escape text for safe interpolation into HTML. */
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+}
+
+/** Highlight `# …` comment lines in the quick-start snippet. */
+const quickStartHtml = copy.quickStart
+  .split('\n')
+  .map((line) =>
+    line.trimStart().startsWith('#')
+      ? `<span class="cmt">${escapeHtml(line)}</span>`
+      : escapeHtml(line),
+  )
+  .join('\n');
+
+/** Stroke icons for each capability, in dict order. */
+const featureIcons = [
+  // allowlist — shield with check
+  '<path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6l7-3z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/>',
+  // secrets — key
+  '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.8 12.2L20.5 2.5M17.5 5.5l2 2M14.8 8.2l2 2"/>',
+  // validation — braces
+  '<path d="M8 4C6 4 6 7.5 6 9s0 3-2 3c2 0 2 1.5 2 3s0 5 2 5"/><path d="M16 4c2 0 2 3.5 2 5s0 3 2 3c-2 0-2 1.5-2 3s0 5-2 5"/>',
+  // redaction — eye off
+  '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/>',
+  // caching — database
+  '<ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6"/>',
+  // tracing — activity pulse
+  '<path d="M3 12h4.5l2.5-7 4 14 2.5-7H21"/>',
+].map(
+  (paths) =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`,
+);
+---
+
+<section class="product-hero">
+  <div class="container">
+    <a class="back-link" href={localePath(locale)}>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M19 12H5M11 18l-6-6 6-6"></path>
+      </svg>
+      {dict.product.backToProducts}
+    </a>
+
+    <div class="product-title-row">
+      <ProductIcon slug={product.slug} size="lg" />
+      <h1>{copy.name}</h1>
+    </div>
+
+    <p class="tagline">{copy.tagline}</p>
+    <p class="summary">{copy.summary}</p>
+
+    <div class="meta-row">
+      <span class="badge">{dict.products.status[product.status]}</span>
+      {product.chips.map((chip) => <span class="chip">{chip}</span>)}
+    </div>
+
+    <div class="product-actions">
+      <a
+        class="btn btn-primary"
+        href={product.repoUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"
+          ></path>
+        </svg>
+        {dict.product.repository}
+      </a>
+
+      <a
+        class="btn btn-ghost"
+        href={product.dockerUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+          ></path>
+          <path d="M3.27 6.96L12 12.01l8.73-5.05"></path>
+          <path d="M12 22.08V12"></path>
+        </svg>
+        {dict.product.dockerImage}
+      </a>
+
+      <a
+        class="btn btn-ghost"
+        href={product.docsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"></path>
+          <path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"></path>
+        </svg>
+        {dict.product.docs}
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-label">{dict.product.overview}</h2>
+    <div class="prose">
+      {copy.description.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+    <p class="callout">{dict.product.callout}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-label">{dict.product.capabilities}</h2>
+    <div class="feature-grid">
+      {
+        copy.features.map((feature, i) => (
+          <article class="feature">
+            <span
+              class="feature-icon"
+              set:html={`${featureIcons[i] ?? featureIcons[0]}`}
+            />
+            <h3>{feature.title}</h3>
+            <p>{feature.text}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-label">{dict.product.releases}</h2>
+    {
+      releases.length > 0 ? (
+        <ul class="release-list">
+          {releases.map((release) => (
+            <li>
+              <a
+                class="release-item"
+                href={release.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span class="release-tag">{release.tag}</span>
+                <span class="release-name">{release.name}</span>
+                {release.prerelease && (
+                  <span class="release-pre">{dict.product.preRelease}</span>
+                )}
+                <span class="release-date">{release.date}</span>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  <path d="M15 3h6v6" />
+                  <path d="M10 14L21 3" />
+                </svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div class="release-empty">
+          <p class="status-note">{dict.product.releasesEmpty}</p>
+          <a
+            class="text-link"
+            href={`${product.repoUrl}/releases`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {dict.product.releasesViewAll}
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              <path d="M15 3h6v6" />
+              <path d="M10 14L21 3" />
+            </svg>
+          </a>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-label">{dict.product.quickStart}</h2>
+
+    <div class="code-block">
+      <div class="code-head">
+        <span>bash</span>
+        <button
+          class="copy-btn"
+          type="button"
+          data-copy-target="quickstart-code"
+          data-label-copy={dict.product.copy}
+          data-label-copied={dict.product.copied}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+            <path
+              d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+            ></path>
+          </svg>
+          <span class="copy-label">{dict.product.copy}</span>
+        </button>
+      </div>
+      <pre id="quickstart-code"><code set:html={quickStartHtml} /></pre>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-label">{dict.product.docker}</h2>
+
+    <div class="code-block">
+      <div class="code-head">
+        <span>docker</span>
+        <button
+          class="copy-btn"
+          type="button"
+          data-copy-target="docker-code"
+          data-label-copy={dict.product.copy}
+          data-label-copied={dict.product.copied}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+            <path
+              d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+            ></path>
+          </svg>
+          <span class="copy-label">{dict.product.copy}</span>
+        </button>
+      </div>
+      <pre id="docker-code"><code>{copy.dockerPull}</code></pre>
+    </div>
+
+    <p class="status-note" style="margin-top: 16px;">{dict.product.dockerNote}</p>
+
+    <div class="dock-row">
+      <a
+        class="text-link"
+        href={product.dockerUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {dict.product.dockerImage}
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+          ></path>
+          <path d="M15 3h6v6"></path>
+          <path d="M10 14L21 3"></path>
+        </svg>
+      </a>
+      <a
+        class="text-link"
+        href={product.repoUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {dict.product.repository}
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+          ></path>
+          <path d="M15 3h6v6"></path>
+          <path d="M10 14L21 3"></path>
+        </svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-label">{dict.product.statusTitle}</h2>
+    <p class="status-note">{dict.product.statusNote}</p>
+
+    <p class="not-yet-label">{dict.product.notYetTitle}</p>
+    <div class="not-yet-list">
+      {product.roadmap.map((item) => <span class="chip">{item}</span>)}
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const target = document.getElementById(btn.dataset.copyTarget);
+      if (!target) return;
+      try {
+        await navigator.clipboard.writeText(target.innerText);
+      } catch {
+        return;
+      }
+      const label = btn.querySelector('.copy-label');
+      if (!label) return;
+      label.textContent = btn.dataset.labelCopied;
+      setTimeout(() => {
+        label.textContent = btn.dataset.labelCopy;
+      }, 1600);
+    });
+  });
+</script>

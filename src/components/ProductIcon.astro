@@ -1,0 +1,40 @@
+---
+import { asset } from '../i18n';
+
+interface Props {
+  /** Which product glyph to draw. */
+  slug: string;
+  size?: 'md' | 'lg';
+}
+
+const { slug, size = 'md' } = Astro.props;
+
+/** Prepared brand icons live in /public/icons. */
+const iconSrc =
+  slug === 'lightrail' ? asset('icons/lightrail-white.png') : null;
+---
+
+<span
+  class:list={['product-icon', size === 'lg' && 'product-icon--lg']}
+  aria-hidden="true"
+>
+  {
+    iconSrc ? (
+      <img src={iconSrc} alt="" width="128" height="128" decoding="async" />
+    ) : (
+      <svg viewBox="0 0 24 24" fill="none">
+        <path
+          d="M4 6.5h16M4 17.5h16"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          opacity="0.55"
+        />
+        <path
+          d="M13.6 3.5L6.5 13.2h4.6L9.7 20.5l7.4-10.2h-4.7l1.2-6.8z"
+          fill="currentColor"
+        />
+      </svg>
+    )
+  }
+</span>

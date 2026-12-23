@@ -1,0 +1,16 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ProductPage from '../../../components/pages/ProductPage.astro';
+import { getDict, type Locale } from '../../../i18n';
+import { getProduct } from '../../../data/products';
+
+const locale: Locale = 'es';
+const dict = getDict(locale);
+const product = getProduct('lightrail')!;
+
+const title = `${dict.lightrail.name} — ${dict.lightrail.tagline} | asrtech`;
+---
+
+<Base locale={locale} path={product.path} title={title} description={dict.lightrail.summary}>
+  <ProductPage locale={locale} product={product} />
+</Base>
