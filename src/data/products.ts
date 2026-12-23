@@ -30,6 +30,16 @@ export const products: ProductMeta[] = [
     chips: ['Go 1.27', 'go install', 'Apache-2.0', 'Sidecar', 'HTTP/1.x'],
     roadmap: ['HTTP/2', 'gRPC', 'SQL', 'WebSocket'],
   },
+  {
+    slug: 'canvy',
+    status: 'in-development',
+    path: 'products/canvy',
+    repoUrl: 'https://github.com/alserok/canvy',
+    docsUrl: 'https://github.com/alserok/canvy#documentation',
+    dockerUrl: 'https://hub.docker.com/r/alserok/canvy',
+    chips: ['Linux', 'kernel-native', 'YAML policy', 'cgroups v2'],
+    roadmap: ['macOS (VZ)', 'Windows (Job Objects)', 'GPU passthrough', 'WASM fallback'],
+  },
 ];
 
 export function getProduct(slug: string): ProductMeta | undefined {

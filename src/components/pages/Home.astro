@@ -2,6 +2,7 @@
 import ProductCard from '../ProductCard.astro';
 import HeroSpace from '../HeroSpace.astro';
 import { getDict, localePath, type Locale } from '../../i18n';
+import type { Dict } from '../../i18n/en';
 import { products } from '../../data/products';
 import { fetchStars } from '../../lib/github';
 
@@ -13,6 +14,10 @@ const { locale } = Astro.props;
 const dict = getDict(locale);
 
 const githubUrl = 'https://github.com/alserok';
+
+/** Per-product copy — keyed by slug so Home renders any product. */
+type ProductCopy = Dict['lightrail'];
+const productCopy: Record<string, ProductCopy> = dict as unknown as Record<string, ProductCopy>;
 
 /** Bake star counts into the static HTML (null if the API is unreachable). */
 const stars = await Promise.all(products.map((p) => fetchStars(p.repoUrl)));
@@ -72,9 +77,9 @@ const stars = await Promise.all(products.map((p) => fetchStars(p.repoUrl)));
           <ProductCard
             href={localePath(locale, product.path)}
             slug={product.slug}
-            name={dict.lightrail.name}
-            tagline={dict.lightrail.tagline}
-            blurb={dict.lightrail.summary}
+            name={productCopy[product.slug].name}
+            tagline={productCopy[product.slug].tagline}
+            blurb={productCopy[product.slug].summary}
             statusLabel={dict.products.status[product.status]}
             viewLabel={dict.products.viewDetails}
             stars={stars[i]}

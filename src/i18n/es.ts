@@ -76,15 +76,11 @@ export const es: Dict = {
     quickStart: 'Inicio rápido',
     docker: 'Docker',
     statusTitle: 'Estado',
-    statusNote:
-      'Lightrail está en desarrollo activo. El camino principal ya funciona; la compatibilidad con HTTP/2, gRPC, SQL y WebSocket está en camino.',
     notYetTitle: 'Aún no implementado',
     copy: 'Copiar',
     copied: 'Copiado',
     dockerNote:
       'La imagen se construye sobre una base distroless, como usuario no privilegiado. Las etiquetas se publican junto con las versiones.',
-    callout:
-      'Falla cerrado: un destino que no coincide, un secreto ausente o una carga que no se puede inspeccionar se rechazan — nunca se reenvían.',
   },
   lightrail: {
     name: 'Lightrail',
@@ -124,5 +120,52 @@ export const es: Dict = {
     quickStart:
       '# 1. Instalar el CLI y el sidecar en tu GOBIN\ngo install github.com/alserok/lightrail/cmd/lightrail@latest\ngo install github.com/alserok/lightrail/cmd/lightrail-sidecar@latest\n\n# 2. Comprobar que la configuración se analiza — en cualquier SO\nlightrail config validate --config examples/config.yaml\n\n# 3. Ejecutar el sidecar con ella\nlightrail-sidecar --config examples/config.yaml',
     dockerPull: 'docker pull alserok/lightrail:latest',
+    statusNote:
+      'Lightrail está en desarrollo activo. El camino principal ya funciona; la compatibilidad con HTTP/2, gRPC, SQL y WebSocket está en camino.',
+    callout:
+      'Falla cerrado: un destino que no coincide, un secreto ausente o una carga que no se puede inspeccionar se rechazan — nunca se reenvían.',
+  },
+  canvy: {
+    name: 'Canvy',
+    tagline: 'El envoltorio efímero para ejecutar código.',
+    summary:
+      'Ejecuta cualquier script generado — Python, Bash, JS — en un sandbox aislado definido por una política YAML. Sin contenedor, sin VM, sin seccomp manual.',
+    description: [
+      'Los agentes de IA necesitan ejecutar scripts generados constantemente, pero levantar un contenedor completo o una micro-VM (Firecracker) para cada comando es demasiado lento y complejo. El exec estándar da al agente acceso al sistema de archivos y la red completos del host, mientras que configurar a mano bwrap, nsjail o perfiles seccomp está fuera del alcance de la mayoría de los desarrolladores.',
+      'Canvy es un envoltorio que toma un comando y una política YAML — "solo lectura en /app", "sin red", "256 MB de RAM y 5 s de CPU" — y lanza el proceso al instante en un entorno aislado mediante primitivas nativas del kernel Linux: namespaces, cgroups v2 y landlock.',
+    ],
+    features: [
+      {
+        title: 'Política YAML',
+        text: 'Sistema de archivos, red, recursos y filtros seccomp descritos en un único archivo bajo control de versiones — sin perfiles escritos a mano.',
+      },
+      {
+        title: 'Sandbox de sistema de archivos',
+        text: 'Montajes por regla: raíz solo lectura, bind-mount de entradas, directorio temporal escribible. El proceso solo ve lo que permite la política.',
+      },
+      {
+        title: 'Aislamiento de red',
+        text: 'Permitir saliente por defecto, restringir a hosts concretos o denegar por completo. DNS y loopback manejados de forma explícita.',
+      },
+      {
+        title: 'Límites de recursos',
+        text: 'Tiempo de CPU, timeout de reloj, techo de memoria y tamaño máximo de archivo impuestos por cgroups v2. Una violación mata el proceso — el agente no se desboca.',
+      },
+      {
+        title: 'Aislamiento nativo del kernel',
+        text: 'Namespaces de Linux, cgroups v2 y landlock — las mismas primitivas que usa Docker, pero sin sobrecarga de orquestación. Ejecución única, arranque en menos de un segundo.',
+      },
+      {
+        title: 'Ejecución única',
+        text: 'El proceso se ejecuta, termina y sus recursos se reclaman. Sin demonio, sin namespaces residuales, sin scripts de limpieza.',
+      },
+    ],
+    quickStart:
+      '# 1. Instalar el binario\ngo install github.com/alserok/canvy/cmd/canvy@latest\n\n# 2. Escribir una política\ncat <<EOF > policy.yaml\nfs:\n  - mount: /app\n    readonly: true\nnetwork: none\nlimits:\n  memory: 256MB\n  cpu: 5s\nEOF\n\n# 3. Ejecutar el comando\ncanvy run --policy policy.yaml -- python3 /app/script.py',
+    dockerPull: 'docker pull alserok/canvy:latest',
+    statusNote:
+      'Canvy está en desarrollo activo. El camino Linux ya funciona; macOS, Windows y el fallback WASM están en camino.',
+    callout:
+      'Es efímero por diseño. Cada ejecución empieza limpia, corre aislada y no deja nada atrás — ni demonio, ni estado compartido, ni namespaces residuales.',
   },
 };

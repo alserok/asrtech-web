@@ -74,14 +74,11 @@ export const en = {
     quickStart: 'Quick start',
     docker: 'Docker',
     statusTitle: 'Status',
-    statusNote:
-      'Lightrail is under active development. The core path works today; HTTP/2, gRPC, SQL and WebSocket support are on the way.',
     notYetTitle: 'Not yet implemented',
     copy: 'Copy',
     copied: 'Copied',
     dockerNote:
       'The image is built from a distroless base as a non-root user. Tags are published together with releases.',
-    callout: 'It fails closed. An unmatched destination, a missing secret, or a payload it cannot inspect is refused — never forwarded.',
   },
   lightrail: {
     name: 'Lightrail',
@@ -121,6 +118,53 @@ export const en = {
     quickStart:
       '# 1. Install the CLI and sidecar into your GOBIN\ngo install github.com/alserok/lightrail/cmd/lightrail@latest\ngo install github.com/alserok/lightrail/cmd/lightrail-sidecar@latest\n\n# 2. Check that a config parses — works on any OS\nlightrail config validate --config examples/config.yaml\n\n# 3. Run the sidecar against it\nlightrail-sidecar --config examples/config.yaml',
     dockerPull: 'docker pull alserok/lightrail:latest',
+    statusNote:
+      'Lightrail is under active development. The core path works today; HTTP/2, gRPC, SQL and WebSocket support are on the way.',
+    callout:
+      'It fails closed. An unmatched destination, a missing secret, or a payload it cannot inspect is refused — never forwarded.',
+  },
+  canvy: {
+    name: 'Canvy',
+    tagline: 'The ephemeral exec wrapper.',
+    summary:
+      'Run any generated script — Python, Bash, JS — in an isolated sandbox defined by a YAML policy. No container, no VM, no manual seccomp.',
+    description: [
+      'AI agents constantly need to run generated scripts, but spinning up a full container or micro-VM (Firecracker) for every command is too slow and complex. Standard exec gives the agent access to the entire host filesystem and network, while hand-crafting bwrap, nsjail or seccomp profiles is beyond most developers.',
+      'Canvy is a wrapper that takes a command and a YAML policy — "read-only /app", "no network", "256 MB RAM and 5 sec CPU" — and launches the process instantly in an isolated environment via native Linux kernel primitives: namespaces, cgroups v2 and landlock.',
+    ],
+    features: [
+      {
+        title: 'YAML-driven policy',
+        text: 'Filesystem mounts, network rules, resource caps and seccomp filters described in a single, version-controlled file — no handwritten profiles.',
+      },
+      {
+        title: 'Filesystem sandbox',
+        text: 'Per-rule mounts — read-only root, bind-mounted inputs, writable scratch. The process sees only what the policy allows.',
+      },
+      {
+        title: 'Network isolation',
+        text: 'Allow outbound by default, restrict to specific hosts, or deny entirely. DNS and loopback handled explicitly.',
+      },
+      {
+        title: 'Resource limits',
+        text: 'CPU time, wall-clock timeout, memory ceiling and max file size enforced by cgroups v2. A violation kills the process — no runaway agent.',
+      },
+      {
+        title: 'Kernel-native isolation',
+        text: 'Linux namespaces, cgroups v2 and landlock — the same primitives Docker uses, but without the orchestration overhead. One-shot, sub-second startup.',
+      },
+      {
+        title: 'One-shot execution',
+        text: 'The process runs, exits, and its resources are reclaimed. No daemon, no lingering namespaces, no cleanup scripts.',
+      },
+    ],
+    quickStart:
+      '# 1. Install the binary\ngo install github.com/alserok/canvy/cmd/canvy@latest\n\n# 2. Write a policy\ncat <<EOF > policy.yaml\nfs:\n  - mount: /app\n    readonly: true\nnetwork: none\nlimits:\n  memory: 256MB\n  cpu: 5s\nEOF\n\n# 3. Run the command\ncanvy run --policy policy.yaml -- python3 /app/script.py',
+    dockerPull: 'docker pull alserok/canvy:latest',
+    statusNote:
+      'Canvy is under active development. The Linux path works today; macOS, Windows and WASM fallback are on the way.',
+    callout:
+      'It is ephemeral by design. Every run starts clean, runs isolated, and leaves nothing behind — no daemon, no shared state, no lingering namespaces.',
   },
 };
 

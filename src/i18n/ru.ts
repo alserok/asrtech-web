@@ -76,15 +76,11 @@ export const ru: Dict = {
     quickStart: 'Быстрый старт',
     docker: 'Docker',
     statusTitle: 'Статус',
-    statusNote:
-      'Lightrail активно развивается. Основной путь уже работает; поддержка HTTP/2, gRPC, SQL и WebSocket — в планах.',
     notYetTitle: 'Ещё не реализовано',
     copy: 'Копировать',
     copied: 'Скопировано',
     dockerNote:
       'Образ собирается на базе distroless под непривилегированным пользователем. Теги публикуются вместе с релизами.',
-    callout:
-      'Он работает fail closed. Несовпавшее направление, отсутствующий секрет или полезная нагрузка, которую нельзя проверить, — запрещаются, а не пересылаются.',
   },
   lightrail: {
     name: 'Lightrail',
@@ -124,5 +120,52 @@ export const ru: Dict = {
     quickStart:
       '# 1. Установить CLI и sidecar в GOBIN\ngo install github.com/alserok/lightrail/cmd/lightrail@latest\ngo install github.com/alserok/lightrail/cmd/lightrail-sidecar@latest\n\n# 2. Проверить, что конфигурация парсится — на любой ОС\nlightrail config validate --config examples/config.yaml\n\n# 3. Запустить sidecar с ней\nlightrail-sidecar --config examples/config.yaml',
     dockerPull: 'docker pull alserok/lightrail:latest',
+    statusNote:
+      'Lightrail активно развивается. Основной путь уже работает; поддержка HTTP/2, gRPC, SQL и WebSocket — в планах.',
+    callout:
+      'Он работает fail closed. Несовпавшее направление, отсутствующий секрет или полезная нагрузка, которую нельзя проверить, — запрещаются, а не пересылаются.',
+  },
+  canvy: {
+    name: 'Canvy',
+    tagline: 'Обёртка для эфемерного запуска кода.',
+    summary:
+      'Запускайте любые сгенерированные скрипты — Python, Bash, JS — в изолированной песочнице по YAML-политике. Без контейнера, без ВМ, без ручной настройки seccomp.',
+    description: [
+      'ИИ-агентам постоянно нужно запускать сгенерированные скрипты, но поднимать полноценный контейнер или микро-ВМ (Firecracker) ради каждой команды слишком медленно и сложно. Стандартный exec даёт агенту доступ ко всей файловой системе и сети хоста, а ручная настройка bwrap, nsjail или seccomp-профилей выходит за рамки большинства разработчиков.',
+      'Canvy — обёртка, которая принимает команду и YAML-политику — «только чтение /app», «без сети», «256 МБ RAM и 5 секунд CPU» — и мгновенно запускает процесс в изолированном окружении на нативных механизмах ядра Linux: namespaces, cgroups v2 и landlock.',
+    ],
+    features: [
+      {
+        title: 'YAML-политика',
+        text: 'Файловая система, сеть, ресурсы и seccomp-фильтры описываются в одном файле под версионным контролем — без вручную написанных профилей.',
+      },
+      {
+        title: 'Песочница файловой системы',
+        text: 'Монтирования по правилу — корень только на чтение, bind-mount входных данных, writable scratch. Процесс видит только то, что разрешено политикой.',
+      },
+      {
+        title: 'Изоляция сети',
+        text: 'Разрешить исходящие по умолчанию, ограничить конкретными хостами или запретить полностью. DNS и loopback обрабатываются явно.',
+      },
+      {
+        title: 'Лимиты ресурсов',
+        text: 'CPU-time, wall-clock таймаут, потолок памяти и максимальный размер файла enforced через cgroups v2. Нарушение убивает процесс — агент не уйдёт в runaway.',
+      },
+      {
+        title: 'Изоляция на уровне ядра',
+        text: 'Linux namespaces, cgroups v2 и landlock — те же примитивы, что использует Docker, но без накладных расходов оркестрации. Одноразовый, субсекундный запуск.',
+      },
+      {
+        title: 'Одноразовый запуск',
+        text: 'Процесс запускается, завершается, ресурсы освобождаются. Никаких демонов, застрявших namespaces или скриптов очистки.',
+      },
+    ],
+    quickStart:
+      '# 1. Установить бинарник\ngo install github.com/alserok/canvy/cmd/canvy@latest\n\n# 2. Написать политику\ncat <<EOF > policy.yaml\nfs:\n  - mount: /app\n    readonly: true\nnetwork: none\nlimits:\n  memory: 256MB\n  cpu: 5s\nEOF\n\n# 3. Запустить команду\ncanvy run --policy policy.yaml -- python3 /app/script.py',
+    dockerPull: 'docker pull alserok/canvy:latest',
+    statusNote:
+      'Canvy активно развивается. Путь Linux уже работает; macOS, Windows и WASM-фолбэк — в планах.',
+    callout:
+      'Он эфемерен по замыслу. Каждый запуск стартует чистым, работает изолированно и ничего не оставляет — ни демона, ни общего состояния, ни застрявших namespaces.',
   },
 };

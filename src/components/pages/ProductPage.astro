@@ -1,6 +1,7 @@
 ---
 import ProductIcon from '../ProductIcon.astro';
 import { getDict, localePath, type Locale } from '../../i18n';
+import type { Dict } from '../../i18n/en';
 import type { ProductMeta } from '../../data/products';
 import { fetchReleases } from '../../lib/github';
 
@@ -11,7 +12,13 @@ interface Props {
 
 const { locale, product } = Astro.props;
 const dict = getDict(locale);
-const copy = dict.lightrail;
+
+/**
+ * Per-product copy. All products share the same shape (defined by `lightrail`
+ * in en.ts), so we key into the dict by slug at runtime.
+ */
+type ProductCopy = Dict['lightrail'];
+const copy = (dict as unknown as Record<string, ProductCopy>)[product.slug];
 
 /** Releases baked in at build time — empty list means "none yet" (or offline). */
 const releases = await fetchReleases(product.repoUrl);
@@ -153,7 +160,7 @@ const featureIcons = [
     <div class="prose">
       {copy.description.map((paragraph) => <p>{paragraph}</p>)}
     </div>
-    <p class="callout">{dict.product.callout}</p>
+    <p class="callout">{copy.callout}</p>
   </div>
 </section>
 
@@ -368,7 +375,7 @@ const featureIcons = [
 <section class="section">
   <div class="container">
     <h2 class="section-label">{dict.product.statusTitle}</h2>
-    <p class="status-note">{dict.product.statusNote}</p>
+    <p class="status-note">{copy.statusNote}</p>
 
     <p class="not-yet-label">{dict.product.notYetTitle}</p>
     <div class="not-yet-list">
