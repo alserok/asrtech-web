@@ -128,10 +128,10 @@ export const en = {
     name: 'Canvy',
     tagline: 'The ephemeral exec wrapper.',
     summary:
-      'Run any generated script — Python, Bash, JS — in an isolated sandbox defined by a YAML policy. No container, no VM, no manual seccomp.',
+      'Run any generated script — Python, Bash, JS — in an isolated sandbox defined by a YAML policy. Use locally via CLI or deploy as a Kubernetes operator. No container overhead, no manual seccomp.',
     description: [
       'AI agents constantly need to run generated scripts, but spinning up a full container or micro-VM (Firecracker) for every command is too slow and complex. Standard exec gives the agent access to the entire host filesystem and network, while hand-crafting bwrap, nsjail or seccomp profiles is beyond most developers.',
-      'Canvy is a wrapper that takes a command and a YAML policy — "read-only /app", "no network", "256 MB RAM and 5 sec CPU" — and launches the process instantly in an isolated environment via native Linux kernel primitives: namespaces, cgroups v2 and landlock.',
+      'Canvy is a wrapper that takes a command and a YAML policy — "read-only /app", "no network", "256 MB RAM and 5 sec CPU" — and launches the process instantly in an isolated environment via native Linux kernel primitives: namespaces, cgroups v2 and landlock. The same engine runs as a Kubernetes operator, reconciling Sandbox CRDs into isolated Pods.',
     ],
     features: [
       {
@@ -158,9 +158,13 @@ export const en = {
         title: 'One-shot execution',
         text: 'The process runs, exits, and its resources are reclaimed. No daemon, no lingering namespaces, no cleanup scripts.',
       },
+      {
+        title: 'Kubernetes operator',
+        text: 'Deploy as a controller in your cluster. Users submit Sandbox CRDs; the operator reconciles them into fully isolated Pods with no Dockerfiles or Helm templates to maintain.',
+      },
     ],
     quickStart:
-      '# 1. Install the binary\ngo install github.com/alserok/canvy/cmd/canvy@latest\n\n# 2. Write a policy\ncat <<EOF > policy.yaml\nfs:\n  - mount: /app\n    readonly: true\nnetwork: none\nlimits:\n  memory: 256MB\n  cpu: 5s\nEOF\n\n# 3. Run the command\ncanvy run --policy policy.yaml -- python3 /app/script.py',
+      '# 1. Install the binary\ngo install github.com/alserok/canvy/cmd/canvy@latest\n\n# 2. Write a policy\ncat <<EOF > policy.yaml\nfs:\n  - mount: /app\n    readonly: true\nnetwork: none\nlimits:\n  memory: 256MB\n  cpu: 5s\nEOF\n\n# 3. Run locally\ncanvy run --policy policy.yaml -- python3 /app/script.py\n\n# 4. Or deploy as a Kubernetes operator\nkubectl apply -f https://raw.githubusercontent.com/alserok/canvy/main/deploy/operator.yaml',
     dockerPull: 'docker pull alserok/canvy:latest',
     statusNote:
       'Canvy is under active development. The Linux path works today; macOS, Windows and WASM fallback are on the way.',

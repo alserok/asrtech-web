@@ -37,7 +37,7 @@ export const products: ProductMeta[] = [
     repoUrl: 'https://github.com/alserok/canvy',
     docsUrl: 'https://github.com/alserok/canvy#documentation',
     dockerUrl: 'https://hub.docker.com/r/alserok/canvy',
-    chips: ['Linux', 'kernel-native', 'YAML policy', 'cgroups v2'],
+    chips: ['Linux', 'kernel-native', 'YAML policy', 'cgroups v2', 'k8s operator'],
     roadmap: ['macOS (VZ)', 'Windows (Job Objects)', 'GPU passthrough', 'WASM fallback', 'sandbox'],
   },
 ];

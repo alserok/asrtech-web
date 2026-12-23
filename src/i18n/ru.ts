@@ -130,10 +130,10 @@ export const ru: Dict = {
     name: 'Canvy',
     tagline: 'Обёртка для эфемерного запуска кода.',
     summary:
-      'Запускайте любые сгенерированные скрипты — Python, Bash, JS — в изолированной песочнице по YAML-политике. Без контейнера, без ВМ, без ручной настройки seccomp.',
+      'Запускайте любые сгенерированные скрипты — Python, Bash, JS — в изолированной песочнице по YAML-политике. Локально через CLI или как Kubernetes-оператор. Без контейнеров, без ручной настройки seccomp.',
     description: [
       'ИИ-агентам постоянно нужно запускать сгенерированные скрипты, но поднимать полноценный контейнер или микро-ВМ (Firecracker) ради каждой команды слишком медленно и сложно. Стандартный exec даёт агенту доступ ко всей файловой системе и сети хоста, а ручная настройка bwrap, nsjail или seccomp-профилей выходит за рамки большинства разработчиков.',
-      'Canvy — обёртка, которая принимает команду и YAML-политику — «только чтение /app», «без сети», «256 МБ RAM и 5 секунд CPU» — и мгновенно запускает процесс в изолированном окружении на нативных механизмах ядра Linux: namespaces, cgroups v2 и landlock.',
+      'Canvy — обёртка, которая принимает команду и YAML-политику — «только чтение /app», «без сети», «256 МБ RAM и 5 секунд CPU» — и мгновенно запускает процесс в изолированном окружении на нативных механизмах ядра Linux: namespaces, cgroups v2 и landlock. Тот же движок работает как Kubernetes-оператор, превращая Sandbox CRD в изолированные поды.',
     ],
     features: [
       {
@@ -160,9 +160,13 @@ export const ru: Dict = {
         title: 'Одноразовый запуск',
         text: 'Процесс запускается, завершается, ресурсы освобождаются. Никаких демонов, застрявших namespaces или скриптов очистки.',
       },
+      {
+        title: 'Kubernetes-оператор',
+        text: 'Развёртывается контроллером в кластере. Пользователи подают Sandbox CRD — оператор превращает их в полностью изолированные поды без Dockerfiles и Helm-шаблонов.',
+      },
     ],
     quickStart:
-      '# 1. Установить бинарник\ngo install github.com/alserok/canvy/cmd/canvy@latest\n\n# 2. Написать политику\ncat <<EOF > policy.yaml\nfs:\n  - mount: /app\n    readonly: true\nnetwork: none\nlimits:\n  memory: 256MB\n  cpu: 5s\nEOF\n\n# 3. Запустить команду\ncanvy run --policy policy.yaml -- python3 /app/script.py',
+      '# 1. Установить бинарник\ngo install github.com/alserok/canvy/cmd/canvy@latest\n\n# 2. Написать политику\ncat <<EOF > policy.yaml\nfs:\n  - mount: /app\n    readonly: true\nnetwork: none\nlimits:\n  memory: 256MB\n  cpu: 5s\nEOF\n\n# 3. Запустить локально\ncanvy run --policy policy.yaml -- python3 /app/script.py\n\n# 4. Или развернуть как Kubernetes-оператор\nkubectl apply -f https://raw.githubusercontent.com/alserok/canvy/main/deploy/operator.yaml',
     dockerPull: 'docker pull alserok/canvy:latest',
     statusNote:
       'Canvy активно развивается. Путь Linux уже работает; macOS, Windows и WASM-фолбэк — в планах.',

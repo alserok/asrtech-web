@@ -130,10 +130,10 @@ export const es: Dict = {
     name: 'Canvy',
     tagline: 'El envoltorio efímero para ejecutar código.',
     summary:
-      'Ejecuta cualquier script generado — Python, Bash, JS — en un sandbox aislado definido por una política YAML. Sin contenedor, sin VM, sin seccomp manual.',
+      'Ejecuta cualquier script generado — Python, Bash, JS — en un sandbox aislado definido por una política YAML. Úsalo localmente vía CLI o despliégalo como operador de Kubernetes. Sin sobrecarga de contenedores, sin seccomp manual.',
     description: [
       'Los agentes de IA necesitan ejecutar scripts generados constantemente, pero levantar un contenedor completo o una micro-VM (Firecracker) para cada comando es demasiado lento y complejo. El exec estándar da al agente acceso al sistema de archivos y la red completos del host, mientras que configurar a mano bwrap, nsjail o perfiles seccomp está fuera del alcance de la mayoría de los desarrolladores.',
-      'Canvy es un envoltorio que toma un comando y una política YAML — "solo lectura en /app", "sin red", "256 MB de RAM y 5 s de CPU" — y lanza el proceso al instante en un entorno aislado mediante primitivas nativas del kernel Linux: namespaces, cgroups v2 y landlock.',
+      'Canvy es un envoltorio que toma un comando y una política YAML — "solo lectura en /app", "sin red", "256 MB de RAM y 5 s de CPU" — y lanza el proceso al instante en un entorno aislado mediante primitivas nativas del kernel Linux: namespaces, cgroups v2 y landlock. El mismo motor funciona como operador de Kubernetes, reconciliando CRDs Sandbox en Pods aislados.',
     ],
     features: [
       {
@@ -160,9 +160,13 @@ export const es: Dict = {
         title: 'Ejecución única',
         text: 'El proceso se ejecuta, termina y sus recursos se reclaman. Sin demonio, sin namespaces residuales, sin scripts de limpieza.',
       },
+      {
+        title: 'Operador de Kubernetes',
+        text: 'Se despliega como controlador en tu clúster. Los usuarios envían CRDs Sandbox; el operador los reconcilia en Pods totalmente aislados, sin Dockerfiles ni plantillas Helm.',
+      },
     ],
     quickStart:
-      '# 1. Instalar el binario\ngo install github.com/alserok/canvy/cmd/canvy@latest\n\n# 2. Escribir una política\ncat <<EOF > policy.yaml\nfs:\n  - mount: /app\n    readonly: true\nnetwork: none\nlimits:\n  memory: 256MB\n  cpu: 5s\nEOF\n\n# 3. Ejecutar el comando\ncanvy run --policy policy.yaml -- python3 /app/script.py',
+      '# 1. Instalar el binario\ngo install github.com/alserok/canvy/cmd/canvy@latest\n\n# 2. Escribir una política\ncat <<EOF > policy.yaml\nfs:\n  - mount: /app\n    readonly: true\nnetwork: none\nlimits:\n  memory: 256MB\n  cpu: 5s\nEOF\n\n# 3. Ejecutar localmente\ncanvy run --policy policy.yaml -- python3 /app/script.py\n\n# 4. O desplegar como operador de Kubernetes\nkubectl apply -f https://raw.githubusercontent.com/alserok/canvy/main/deploy/operator.yaml',
     dockerPull: 'docker pull alserok/canvy:latest',
     statusNote:
       'Canvy está en desarrollo activo. El camino Linux ya funciona; macOS, Windows y el fallback WASM están en camino.',
