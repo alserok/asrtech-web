@@ -71,6 +71,7 @@ export const en = {
       'No releases yet — the first one will appear here as soon as it ships.',
     releasesViewAll: 'All releases on GitHub',
     preRelease: 'Pre-release',
+    architecture: 'Architecture',
     quickStart: 'Quick start',
     docker: 'Docker',
     statusTitle: 'Status',

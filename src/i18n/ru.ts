@@ -73,6 +73,7 @@ export const ru: Dict = {
       'Релизов пока нет — первый появится здесь сразу после выхода.',
     releasesViewAll: 'Все релизы на GitHub',
     preRelease: 'Предрелиз',
+    architecture: 'Архитектура',
     quickStart: 'Быстрый старт',
     docker: 'Docker',
     statusTitle: 'Статус',

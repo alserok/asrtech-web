@@ -1067,6 +1067,215 @@ p {
   margin-bottom: 10px;
 }
 
+/* --------------------------- architecture canvas ------------------------- */
+.arch-container {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--arch-bg, var(--bg-soft));
+  box-shadow: var(--shadow-sm);
+  padding: 20px 24px 18px;
+  overflow: visible;
+}
+
+.arch-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 640px;
+}
+
+.arch-canvas .grid-dot {
+  fill: var(--arch-grid-dot, #d1d5db);
+}
+
+[data-theme='dark'] .arch-canvas .grid-dot {
+  fill: #374151;
+}
+
+/* --- nodes: kind-driven fills & strokes -------------------------------- */
+.arch-canvas .node rect {
+  stroke-width: 1.4;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.06));
+  transition: filter 0.18s var(--ease);
+}
+
+.arch-canvas .node:hover rect {
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.12));
+}
+
+/* service — primary accent (the product itself) */
+.arch-canvas .node-service rect {
+  fill: var(--arch-service-fill, #ecfdf5);
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+[data-theme='dark'] .arch-canvas .node-service rect {
+  fill: #064e3b;
+}
+
+/* user — neutral actor outside the system */
+.arch-canvas .node-user rect {
+  fill: var(--arch-user-fill, #ffffff);
+  stroke: #9ca3af;
+}
+[data-theme='dark'] .arch-canvas .node-user rect {
+  fill: #1c1f1e;
+  stroke: #4b5563;
+}
+
+/* infra — cool blue (Vault, OTLP, Cache) */
+.arch-canvas .node-infra rect {
+  fill: var(--arch-infra-fill, #f0f9ff);
+  stroke: #0284c7;
+}
+[data-theme='dark'] .arch-canvas .node-infra rect {
+  fill: #0c4a6e;
+  stroke: #38bdf8;
+}
+
+/* process — cool purple (the sandboxed thing) */
+.arch-canvas .node-process rect {
+  fill: var(--arch-process-fill, #faf5ff);
+  stroke: #a855f7;
+}
+[data-theme='dark'] .arch-canvas .node-process rect {
+  fill: #3b0764;
+  stroke: #c084fc;
+}
+
+/* data — amber sticky-note (YAML, Policy) */
+.arch-canvas .node-data rect {
+  fill: var(--arch-data-fill, #fef3c7);
+  stroke: #d97706;
+}
+[data-theme='dark'] .arch-canvas .node-data rect {
+  fill: #78350f;
+  stroke: #fbbf24;
+}
+
+/* boundary — transparent, dashed outline (Kernel, zone) */
+.arch-canvas .node-boundary rect {
+  fill: transparent;
+  stroke: var(--muted, #6b7280);
+  stroke-width: 1.4;
+  stroke-dasharray: 6 4;
+  filter: none;
+}
+
+/* --- typography inside cards ------------------------------------------- */
+.arch-canvas .node-label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  pointer-events: none;
+  line-height: 1.25;
+}
+
+.arch-canvas .node-title {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 640;
+  color: var(--arch-title-color, #111827);
+}
+
+[data-theme='dark'] .arch-canvas .node-title {
+  color: #f3f4f6;
+}
+
+.arch-canvas .node-sub {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arch-canvas .node-service .node-title {
+  color: var(--accent-strong, #15803d);
+}
+[data-theme='dark'] .arch-canvas .node-service .node-title {
+  color: var(--accent);
+}
+
+.arch-canvas .node-data .node-title {
+  color: #92400e;
+}
+[data-theme='dark'] .arch-canvas .node-data .node-title {
+  color: #fde68a;
+}
+
+.arch-canvas .node-boundary .node-title {
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+/* --- edges ------------------------------------------------------------- */
+.arch-canvas .edge path {
+  stroke: var(--arch-edge, #9ca3af);
+  stroke-width: 1.8;
+  fill: none;
+}
+
+.arch-canvas .edge--solid path {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+[data-theme='dark'] .arch-canvas .edge--solid path {
+  stroke: var(--accent);
+}
+
+.arch-canvas .edge--dashed path {
+  stroke-dasharray: 7 4;
+}
+
+.arch-canvas .edge--dotted path {
+  stroke-dasharray: 2 4;
+}
+
+.arch-canvas .arrow-solid {
+  fill: var(--accent);
+}
+[data-theme='dark'] .arch-canvas .arrow-solid {
+  fill: var(--accent);
+}
+
+.arch-canvas .arrow-dashed {
+  fill: var(--accent);
+  opacity: 0.85;
+}
+.arch-canvas .arrow-dotted {
+  fill: var(--muted);
+  opacity: 0.7;
+}
+
+/* edge labels: floating pill over the curve */
+.arch-canvas .edge-label-fo {
+  overflow: visible;
+}
+.arch-canvas .edge-label {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 540;
+  color: var(--muted);
+  background: var(--bg-soft, #ffffff);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 9px;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  vertical-align: middle;
+  line-height: 1.4;
+}
+[data-theme='dark'] .arch-canvas .edge-label {
+  background: #141615;
+}
+
 /* -------------------------------- status --------------------------------- */
 .status-note {
   color: var(--text-2);

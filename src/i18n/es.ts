@@ -73,6 +73,7 @@ export const es: Dict = {
       'Aún no hay lanzamientos — el primero aparecerá aquí en cuanto se publique.',
     releasesViewAll: 'Todos los lanzamientos en GitHub',
     preRelease: 'Prelanzamiento',
+    architecture: 'Arquitectura',
     quickStart: 'Inicio rápido',
     docker: 'Docker',
     statusTitle: 'Estado',

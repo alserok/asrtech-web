@@ -1,5 +1,7 @@
 ---
 import ProductIcon from '../ProductIcon.astro';
+import ArchitectureCanvas from '../ArchitectureCanvas.astro';
+import { getDiagram } from '../../data/architectures';
 import { getDict, localePath, type Locale } from '../../i18n';
 import type { Dict } from '../../i18n/en';
 import type { ProductMeta } from '../../data/products';
@@ -180,6 +182,15 @@ const featureIcons = [
           </article>
         ))
       }
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-label">{dict.product.architecture}</h2>
+    <div class="arch-container">
+      <ArchitectureCanvas diagram={getDiagram(product.slug)!} />
     </div>
   </div>
 </section>
