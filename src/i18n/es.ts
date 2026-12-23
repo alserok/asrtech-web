@@ -122,7 +122,7 @@ export const es: Dict = {
       },
     ],
     quickStart:
-      '# 1. Comprobar que la configuración se analiza — en cualquier SO\ngo run ./cmd/lightrail/cli config validate --config examples/config.yaml\n\n# 2. Ejecutar el sidecar con ella\ngo run ./cmd/lightrail/sidecar --config examples/config.yaml',
+      '# 1. Instalar el CLI y el sidecar en tu GOBIN\ngo install github.com/alserok/lightrail/cmd/lightrail@latest\ngo install github.com/alserok/lightrail/cmd/lightrail-sidecar@latest\n\n# 2. Comprobar que la configuración se analiza — en cualquier SO\nlightrail config validate --config examples/config.yaml\n\n# 3. Ejecutar el sidecar con ella\nlightrail-sidecar --config examples/config.yaml',
     dockerPull: 'docker pull alserok/lightrail:latest',
   },
 };

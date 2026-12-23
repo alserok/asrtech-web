@@ -119,7 +119,7 @@ export const en = {
       },
     ],
     quickStart:
-      '# 1. Check that a config parses — works on any OS\ngo run ./cmd/lightrail/cli config validate --config examples/config.yaml\n\n# 2. Run the sidecar against it\ngo run ./cmd/lightrail/sidecar --config examples/config.yaml',
+      '# 1. Install the CLI and sidecar into your GOBIN\ngo install github.com/alserok/lightrail/cmd/lightrail@latest\ngo install github.com/alserok/lightrail/cmd/lightrail-sidecar@latest\n\n# 2. Check that a config parses — works on any OS\nlightrail config validate --config examples/config.yaml\n\n# 3. Run the sidecar against it\nlightrail-sidecar --config examples/config.yaml',
     dockerPull: 'docker pull alserok/lightrail:latest',
   },
 };

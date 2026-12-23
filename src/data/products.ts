@@ -27,7 +27,7 @@ export const products: ProductMeta[] = [
     repoUrl: 'https://github.com/alserok/lightrail',
     docsUrl: 'https://github.com/alserok/lightrail#documentation',
     dockerUrl: 'https://hub.docker.com/r/alserok/lightrail',
-    chips: ['Go 1.27', 'Apache-2.0', 'Sidecar', 'HTTP/1.x'],
+    chips: ['Go 1.27', 'go install', 'Apache-2.0', 'Sidecar', 'HTTP/1.x'],
     roadmap: ['HTTP/2', 'gRPC', 'SQL', 'WebSocket'],
   },
 ];
