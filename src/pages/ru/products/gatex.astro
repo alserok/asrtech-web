@@ -1,0 +1,16 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ProductPage from '../../../components/pages/ProductPage.astro';
+import { getDict, type Locale } from '../../../i18n';
+import { getProduct } from '../../../data/products';
+
+const locale: Locale = 'ru';
+const dict = getDict(locale);
+const product = getProduct('gatex')!;
+
+const title = `${dict.gatex.name} — ${dict.gatex.tagline} | asrtech`;
+---
+
+<Base locale={locale} path={product.path} title={title} description={dict.gatex.summary}>
+  <ProductPage locale={locale} product={product} />
+</Base>

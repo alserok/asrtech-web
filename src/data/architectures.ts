@@ -237,9 +237,110 @@ export const canvy: ArchDiagram = {
   ],
 };
 
+/* ---------------------------------- Gatex --------------------------------- */
+
+export const gatex: ArchDiagram = {
+  viewBox: [0, 0, 1200, 760],
+  nodes: [
+    {
+      id: 'clients',
+      label: 'LLM Clients',
+      sub: 'agents · apps · users',
+      kind: 'user',
+      x: 60,
+      y: 40,
+      w: 220,
+      h: 76,
+    },
+    {
+      id: 'gateway',
+      label: 'Gatex',
+      sub: 'KV routing · limits · queue · batch',
+      kind: 'service',
+      x: 440,
+      y: 180,
+      w: 280,
+      h: 96,
+    },
+    {
+      id: 'kv',
+      label: 'KV Cache State',
+      sub: 'per-instance utilization',
+      kind: 'data',
+      x: 860,
+      y: 40,
+      w: 220,
+      h: 76,
+      rotate: -1.5,
+    },
+    {
+      id: 'budget',
+      label: 'Budget / Quota',
+      sub: 'tokens per tenant per day',
+      kind: 'data',
+      x: 860,
+      y: 160,
+      w: 220,
+      h: 76,
+      rotate: 1.8,
+    },
+    {
+      id: 'otlp',
+      label: 'OTLP / Metrics',
+      sub: 'TTFT · cache hit · queue depth',
+      kind: 'infra',
+      x: 860,
+      y: 280,
+      w: 220,
+      h: 76,
+    },
+    // vLLM workers spread across the bottom
+    {
+      id: 'vllm1',
+      label: 'vLLM #1',
+      sub: 'GPU · serving model',
+      kind: 'process',
+      x: 80,
+      y: 470,
+      w: 240,
+      h: 80,
+    },
+    {
+      id: 'vllm2',
+      label: 'vLLM #2',
+      sub: 'GPU · serving model',
+      kind: 'process',
+      x: 400,
+      y: 470,
+      w: 240,
+      h: 80,
+    },
+    {
+      id: 'vllmN',
+      label: 'vLLM #N …',
+      sub: 'scale horizontally',
+      kind: 'boundary',
+      x: 720,
+      y: 470,
+      w: 240,
+      h: 80,
+    },
+  ],
+  edges: [
+    { from: 'clients', to: 'gateway', label: 'requests' },
+    { from: 'kv', to: 'gateway', label: 'cache state', style: 'dashed' },
+    { from: 'budget', to: 'gateway', label: 'quota', style: 'dashed' },
+    { from: 'gateway', to: 'otlp', label: 'metrics', style: 'dotted' },
+    { from: 'gateway', to: 'vllm1', label: 'dispatch' },
+    { from: 'gateway', to: 'vllm2', label: 'dispatch' },
+    { from: 'gateway', to: 'vllmN', label: 'dispatch' },
+  ],
+};
+
 export const diagrams: Record<string, ArchDiagram> = {
   lightrail,
   canvy,
+  gatex,
 };
 
 export function getDiagram(slug: string): ArchDiagram | null {

@@ -173,4 +173,55 @@ export const es: Dict = {
     callout:
       'Es efímero por diseño. Cada ejecución empieza limpia, corre aislada y no deja nada atrás — ni demonio, ni estado compartido, ni namespaces residuales.',
   },
+  gatex: {
+    name: 'Gatex',
+    tagline: 'El controlador de tráfico para LLM.',
+    summary:
+      'Pasarela stateful delante de vLLM, SGLang o cualquier despliegue LLM. Enrutamiento consciente de la caché KV, presupuestos de tokens por tenant, cola y batching dinámico — para que cada dólar de GPU compre tokens, no tiempo en cola.',
+    description: [
+      'Desplegar un LLM es la parte fácil. Ejecutarlo de forma eficiente a escala multi-tenant es donde las cosas se rompen: el round-robin ingenuo envía peticiones a instancias con caché KV fría, las ráfagas ilimitadas revientan el worker por OOM y un tenant ruidoso quema el presupuesto compartido. Las pasarelas API estándar solo ven HTTP — no ven la caché KV, el batch en curso ni el contador de tokens.',
+      'Gatex se sitúa delante de tu flota de vLLM (o SGLang) y entiende el plano de datos del LLM. Enruta cada petición a la instancia cuya caché KV ya contiene el mayor prefijo, aplica cuotas de tokens por tenant antes de que la petición toque la GPU, suaviza las ráfagas con una cola acotada y coalesce peticiones compatibles en batches dinámicos. Además expone métricas por modelo y por tenant sobre OTLP — así tus SLO reflejan realmente lo que hace la GPU.',
+    ],
+    features: [
+      {
+        title: 'Enrutamiento por caché KV',
+        text: 'Cada petición se enruta a la instancia con mayor coincidencia de prefijo en la caché KV. Menos evicciones, mayor hit rate, menor TTFT — sin cambios en el modelo.',
+      },
+      {
+        title: 'Presupuesto de tokens',
+        text: 'Límites por tenant/modelo/día aplicados antes de que la petición toque la GPU. Cuota superada → 429, sin compute desperdiciado.',
+      },
+      {
+        title: 'Cola de peticiones',
+        text: 'Cola acotada con prioridades: suaviza las ráfagas en vez de descartarlas. FIFO por defecto, con overrides por tenant y urgencia.',
+      },
+      {
+        title: 'Batching dinámico',
+        text: 'Las peticiones en vuelo compatibles se coalescen en un mismo forward pass hasta el max-batch-size del worker. Menor latencia al mismo coste de GPU.',
+      },
+      {
+        title: 'Atribución de coste',
+        text: 'Cada token se etiqueta con tenant, modelo y ruta. Los informes de fin de día cuadran con la factura de la nube hasta el equipo que generó la carga.',
+      },
+      {
+        title: 'Observabilidad nativa LLM',
+        text: 'Tokens/seg, hit ratio de caché, profundidad de cola, utilización del batch y TTFT por modelo y por tenant — exportados por OTLP.',
+      },
+      {
+        title: 'Enrutamiento con failover',
+        text: 'Conmutación consciente de salud entre instancias y proveedores de modelos. Un worker degradado se drena, no se machaca.',
+      },
+      {
+        title: 'Aislamiento multi-tenant',
+        text: 'Rate limits, cuotas y políticas de enrutamiento separadas por tenant — un solo Gatex atiende a todos los equipos sin fugas cruzadas.',
+      },
+    ],
+    quickStart:
+      '# 1. Desplegar con Docker Compose (un worker vLLM)\ngo install github.com/alserok/gatex/cmd/gatex@latest\n\ncat <<EOF > gatex.yaml\nlisten: :8080\nupstreams:\n  - name: vllm-main\n    endpoint: http://vllm:8000\n    kv_cache_probe: /health\nrouting:\n  strategy: kv-prefix\nqueue:\n  max_size: 256\n  timeout: 30s\nbudgets:\n  - tenant: default\n    tokens_per_day: 1_000_000\nEOF\n\ngatex run --config gatex.yaml\n\n# 2. O instalar en Kubernetes vía Helm\nhelm install gatex oci://ghcr.io/alserok/charts/gatex',
+    dockerPull: 'docker pull alserok/gatex:latest',
+    statusNote:
+      'Gatex está en desarrollo activo. El camino vLLM ya funciona; SGLang, TensorRT-LLM y el aislamiento multi-tenant están en camino.',
+    callout:
+      'Ve lo que las pasarelas HTTP no ven — la caché KV, el batch en curso y el contador de tokens. Es la única forma de enrutar tráfico LLM de forma eficiente.',
+  },
 };

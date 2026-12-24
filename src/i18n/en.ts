@@ -171,6 +171,57 @@ export const en = {
     callout:
       'It is ephemeral by design. Every run starts clean, runs isolated, and leaves nothing behind — no daemon, no shared state, no lingering namespaces.',
   },
+  gatex: {
+    name: 'Gatex',
+    tagline: 'The LLM traffic controller.',
+    summary:
+      'Stateful gateway in front of your vLLM, SGLang or any LLM deployment. KV-cache-aware routing, per-tenant token budgets, queueing and dynamic batching — so every GPU dollar buys tokens, not queue time.',
+    description: [
+      'Deploying LLMs is the easy part. Running them efficiently at multi-tenant scale is where things break: naive round-robin sends requests to instances with cold KV caches, unbounded bursts OOM the worker, and a noisy neighbor burns the shared budget. Standard API gateways see HTTP — they cannot see the KV cache, the running batch, or the token counter.',
+      'Gatex sits in front of your vLLM (or SGLang) fleet and understands the LLM data plane. It routes every request to the instance most likely to cache-hit, enforces per-tenant token quotas before the request reaches the GPU, smooths bursts with a bounded queue, and coalesces compatible requests into dynamic batches. It also exposes per-model, per-tenant metrics over OTLP so your SLOs actually reflect what the GPU is doing.',
+    ],
+    features: [
+      {
+        title: 'KV-cache-aware routing',
+        text: 'Each request is routed to the instance whose KV cache already holds the most prefix. Fewer cache evictions, higher hit rate, lower TTFT — no changes to the model.',
+      },
+      {
+        title: 'Token budgeting',
+        text: 'Per-tenant, per-model, per-day limits enforced before the request touches the GPU. Exceeded quotas short-circuit to a 429 — no wasted compute.',
+      },
+      {
+        title: 'Request queueing',
+        text: 'Bounded, priority-aware queue that smooths bursts instead of shedding them. FIFO by default, with tenant and urgency overrides.',
+      },
+      {
+        title: 'Dynamic batching',
+        text: 'Compatible in-flight requests are coalesced into the same forward pass up to the worker\'s max batch size. Lower latency at the same GPU cost.',
+      },
+      {
+        title: 'Cost attribution',
+        text: 'Every token is tagged with tenant, model and route. End-of-day reports match your cloud bill to the team that generated the load.',
+      },
+      {
+        title: 'LLM-native observability',
+        text: 'Tokens/sec, cache hit ratio, queue depth, batch utilization and time-to-first-token per model and per tenant — exported over OTLP.',
+      },
+      {
+        title: 'Failover routing',
+        text: 'Health-aware fallback between instances and model providers. A degraded worker is drained, not hammered.',
+      },
+      {
+        title: 'Multi-tenant isolation',
+        text: 'Separate rate limits, quotas and routing policies per tenant — one Gatex instance serves every team without cross-tenant leakage.',
+      },
+    ],
+    quickStart:
+      '# 1. Deploy with Docker Compose (single vLLM worker)\ngo install github.com/alserok/gatex/cmd/gatex@latest\n\ncat <<EOF > gatex.yaml\nlisten: :8080\nupstreams:\n  - name: vllm-main\n    endpoint: http://vllm:8000\n    kv_cache_probe: /health\nrouting:\n  strategy: kv-prefix\nqueue:\n  max_size: 256\n  timeout: 30s\nbudgets:\n  - tenant: default\n    tokens_per_day: 1_000_000\nEOF\n\ngatex run --config gatex.yaml\n\n# 2. Or deploy to Kubernetes via Helm\nhelm install gatex oci://ghcr.io/alserok/charts/gatex',
+    dockerPull: 'docker pull alserok/gatex:latest',
+    statusNote:
+      'Gatex is under active development. The vLLM path works today; SGLang, TensorRT-LLM and multi-tenant isolation are on the way.',
+    callout:
+      'It sees what HTTP gateways cannot — the KV cache, the running batch and the token counter. That is the only way to route LLM traffic efficiently.',
+  },
 };
 
 export type Dict = typeof en;

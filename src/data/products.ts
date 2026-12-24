@@ -40,6 +40,16 @@ export const products: ProductMeta[] = [
     chips: ['Linux', 'kernel-native', 'YAML policy', 'cgroups v2', 'k8s operator'],
     roadmap: ['macOS (VZ)', 'Windows (Job Objects)', 'GPU passthrough', 'WASM fallback', 'sandbox'],
   },
+  {
+    slug: 'gatex',
+    status: 'in-development',
+    path: 'products/gatex',
+    repoUrl: 'https://github.com/alserok/gatex',
+    docsUrl: 'https://github.com/alserok/gatex#documentation',
+    dockerUrl: 'https://hub.docker.com/r/alserok/gatex',
+    chips: ['LLM-native', 'KV-cache aware', 'vLLM', 'SGLang', 'Go'],
+    roadmap: ['TensorRT-LLM', 'Multi-tenant isolation', 'Prompt cache sharing', 'OpenAI-compatible admin API'],
+  },
 ];
 
 export function getProduct(slug: string): ProductMeta | undefined {
