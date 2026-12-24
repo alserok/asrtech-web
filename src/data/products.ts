@@ -42,7 +42,7 @@ export const products: ProductMeta[] = [
   },
   {
     slug: 'gatex',
-    status: 'in-development',
+    status: 'planned',
     path: 'products/gatex',
     repoUrl: 'https://github.com/alserok/gatex',
     docsUrl: 'https://github.com/alserok/gatex#documentation',
