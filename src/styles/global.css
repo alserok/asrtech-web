@@ -943,6 +943,70 @@ p {
   color: var(--muted);
 }
 
+/* ---------- multi-step quick start (driven by products.ts) ---------- */
+.quickstart-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 760px;
+  counter-reset: qs-step;
+}
+
+.quickstart-step {
+  counter-increment: qs-step;
+}
+
+.quickstart-step-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+[data-theme='dark'] .step-number {
+  color: #0a0a0a;
+}
+
+.step-title {
+  font-size: 15px;
+  font-weight: 640;
+  color: var(--text);
+  flex: 1;
+}
+
+.step-lang {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 540;
+  color: var(--muted);
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 9px;
+  text-transform: lowercase;
+}
+
+/* when a step's .code-block is the only child of .quickstart-step,
+ * pull the head visually closer to the code */
+.quickstart-step .code-block {
+  margin: 0;
+}
+
 .dock-row {
   display: flex;
   flex-wrap: wrap;

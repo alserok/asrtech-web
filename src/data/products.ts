@@ -13,6 +13,22 @@ export interface ProductMeta {
   chips: string[];
   /** Items not yet implemented — language-neutral protocol/feature names. */
   roadmap: string[];
+  /**
+   * Ordered quick-start steps.
+   * Each step's `titleKey` resolves to `dict.<product>.steps[titleKey]`
+   * at render time so step labels stay translatable.
+   */
+  quickStart: QuickStartStep[];
+}
+
+/** One code block in the product's Quick Start section. */
+export interface QuickStartStep {
+  /** Key into `dict.<product>.steps` for the translated step label. */
+  titleKey: string;
+  /** Language label shown in the code-block header (bash / yaml / docker / …). */
+  language: string;
+  /** The code itself — comments may be left in English if desired. */
+  code: string;
 }
 
 /**
@@ -29,6 +45,31 @@ export const products: ProductMeta[] = [
     dockerUrl: 'https://hub.docker.com/r/alserok/lightrail',
     chips: ['apache-2.0', 'ai', 'mcp', 'sidecar', 'validation', 'secrets', 'telemetry', 'masking'],
     roadmap: ['HTTP/2', 'gRPC', 'SQL', 'WebSocket'],
+    quickStart: [
+      {
+        titleKey: 'compose',
+        language: 'yaml',
+        code:
+`services:
+  your-app:
+    image: your-app:latest
+  lightrail:
+    image: alserok/lightrail:latest
+    network_mode: service:your-app
+    volumes:
+      - ./lightrail.yaml:/etc/lightrail/lightrail.yaml:ro
+    environment:
+      - LIGHTRAIL_CONFIG=/etc/lightrail/lightrail.yaml`,
+      },
+      {
+        titleKey: 'helm',
+        language: 'bash',
+        code:
+`helm repo add alserok oci://ghcr.io/alserok/charts
+helm install lightrail alserok/lightrail \\
+  --set-file config=lightrail.yaml`,
+      },
+    ],
   },
   {
     slug: 'canvy',
@@ -39,6 +80,35 @@ export const products: ProductMeta[] = [
     dockerUrl: 'https://hub.docker.com/r/alserok/canvy',
     chips: ['apache-2.0', 'ai', 'isolated sandbox', 'k8s operator'],
     roadmap: ['macOS (VZ)', 'Windows (Job Objects)', 'GPU passthrough', 'WASM fallback', 'sandbox'],
+    quickStart: [
+      {
+        titleKey: 'install',
+        language: 'bash',
+        code: 'go install github.com/alserok/canvy/cmd/canvy@latest',
+      },
+      {
+        titleKey: 'policy',
+        language: 'yaml',
+        code:
+`fs:
+  - mount: /app
+    readonly: true
+network: none
+limits:
+  memory: 256MB
+  cpu: 5s`,
+      },
+      {
+        titleKey: 'run',
+        language: 'bash',
+        code: 'canvy run --policy policy.yaml -- python3 /app/script.py',
+      },
+      {
+        titleKey: 'k8s',
+        language: 'bash',
+        code: 'kubectl apply -f https://raw.githubusercontent.com/alserok/canvy/main/deploy/operator.yaml',
+      },
+    ],
   },
   {
     slug: 'gatex',
@@ -49,6 +119,41 @@ export const products: ProductMeta[] = [
     dockerUrl: 'https://hub.docker.com/r/alserok/gatex',
     chips: ['apache-2.0', 'tokens rate limiting', 'vLLM', 'kv-aware routing', 'authorization'],
     roadmap: ['TensorRT-LLM', 'Multi-tenant isolation', 'Prompt cache sharing', 'OpenAI-compatible admin API'],
+    quickStart: [
+      {
+        titleKey: 'install',
+        language: 'bash',
+        code: 'go install github.com/alserok/gatex/cmd/gatex@latest',
+      },
+      {
+        titleKey: 'config',
+        language: 'yaml',
+        code:
+`listen: :8080
+upstreams:
+  - name: vllm-main
+    endpoint: http://vllm:8000
+    kv_cache_probe: /health
+routing:
+  strategy: kv-prefix
+queue:
+  max_size: 256
+  timeout: 30s
+budgets:
+  - tenant: default
+    tokens_per_day: 1_000_000`,
+      },
+      {
+        titleKey: 'run',
+        language: 'bash',
+        code: 'gatex run --config gatex.yaml',
+      },
+      {
+        titleKey: 'helm',
+        language: 'bash',
+        code: 'helm install gatex oci://ghcr.io/alserok/charts/gatex',
+      },
+    ],
   },
 ];
 

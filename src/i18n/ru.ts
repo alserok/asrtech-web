@@ -118,8 +118,10 @@ export const ru: Dict = {
         text: 'Каждое решение трассируется через OTLP со стабильными JSON-кодами ошибок, на которые можно настроить алерты.',
       },
     ],
-    quickStart:
-      '# 1. Установить CLI и sidecar в GOBIN\ngo install github.com/alserok/lightrail/cmd/lightrail@latest\ngo install github.com/alserok/lightrail/cmd/lightrail-sidecar@latest\n\n# 2. Проверить, что конфигурация парсится — на любой ОС\nlightrail config validate --config examples/config.yaml\n\n# 3. Запустить sidecar с ней\nlightrail-sidecar --config examples/config.yaml',
+    steps: {
+      compose: 'Добавить Lightrail в Docker Compose',
+      helm: 'Или установить через Helm (Kubernetes)',
+    },
     dockerPull: 'docker pull alserok/lightrail:latest',
     statusNote:
       'Lightrail активно развивается. Основной путь уже работает; поддержка HTTP/2, gRPC, SQL и WebSocket — в планах.',
@@ -165,8 +167,12 @@ export const ru: Dict = {
         text: 'Развёртывается контроллером в кластере. Пользователи подают Sandbox CRD — оператор превращает их в полностью изолированные поды без Dockerfiles и Helm-шаблонов.',
       },
     ],
-    quickStart:
-      '# 1. Установить бинарник\ngo install github.com/alserok/canvy/cmd/canvy@latest\n\n# 2. Написать политику\ncat <<EOF > policy.yaml\nfs:\n  - mount: /app\n    readonly: true\nnetwork: none\nlimits:\n  memory: 256MB\n  cpu: 5s\nEOF\n\n# 3. Запустить локально\ncanvy run --policy policy.yaml -- python3 /app/script.py\n\n# 4. Или развернуть как Kubernetes-оператор\nkubectl apply -f https://raw.githubusercontent.com/alserok/canvy/main/deploy/operator.yaml',
+    steps: {
+      install: 'Установить бинарник',
+      policy: 'Написать политику',
+      run: 'Запустить локально',
+      k8s: 'Или развернуть как Kubernetes-оператор',
+    },
     dockerPull: 'docker pull alserok/canvy:latest',
     statusNote:
       'Canvy активно развивается. Путь Linux уже работает; macOS, Windows и WASM-фолбэк — в планах.',
@@ -216,8 +222,12 @@ export const ru: Dict = {
         text: 'Раздельные rate-лимиты, квоты и политики роутинга на тенант — один Gatex обслуживает все команды без утечек между ними.',
       },
     ],
-    quickStart:
-      '# 1. Развернуть через Docker Compose (один воркер vLLM)\ngo install github.com/alserok/gatex/cmd/gatex@latest\n\ncat <<EOF > gatex.yaml\nlisten: :8080\nupstreams:\n  - name: vllm-main\n    endpoint: http://vllm:8000\n    kv_cache_probe: /health\nrouting:\n  strategy: kv-prefix\nqueue:\n  max_size: 256\n  timeout: 30s\nbudgets:\n  - tenant: default\n    tokens_per_day: 1_000_000\nEOF\n\ngatex run --config gatex.yaml\n\n# 2. Или установить в Kubernetes через Helm\nhelm install gatex oci://ghcr.io/alserok/charts/gatex',
+    steps: {
+      install: 'Установить бинарник',
+      config: 'Написать конфиг шлюза',
+      run: 'Запустить Gatex',
+      helm: 'Или установить через Helm (Kubernetes)',
+    },
     dockerPull: 'docker pull alserok/gatex:latest',
     statusNote:
       'Gatex активно развивается. Путь vLLM уже работает; SGLang, TensorRT-LLM и multi-tenant изоляция — в планах.',

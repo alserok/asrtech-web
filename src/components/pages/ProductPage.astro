@@ -22,6 +22,12 @@ const dict = getDict(locale);
 type ProductCopy = Dict['lightrail'];
 const copy = (dict as unknown as Record<string, ProductCopy>)[product.slug];
 
+/** Look up a translated step label, falling back to the key itself. */
+function stepTitle(key: string): string {
+  const s = (copy as unknown as { steps?: Record<string, string> }).steps;
+  return s?.[key] ?? key;
+}
+
 /** Releases baked in at build time — empty list means "none yet" (or offline). */
 const releases = await fetchReleases(product.repoUrl);
 
@@ -33,15 +39,20 @@ function escapeHtml(text: string): string {
     .replaceAll('>', '&gt;');
 }
 
-/** Highlight `# …` comment lines in the quick-start snippet. */
-const quickStartHtml = copy.quickStart
-  .split('\n')
-  .map((line) =>
-    line.trimStart().startsWith('#')
-      ? `<span class="cmt">${escapeHtml(line)}</span>`
-      : escapeHtml(line),
-  )
-  .join('\n');
+/**
+ * Highlight `# …` comment lines inside a code block.
+ * Used by the Quick Start section; works on any language snippet.
+ */
+function highlightComments(code: string): string {
+  return code
+    .split('\n')
+    .map((line) =>
+      line.trimStart().startsWith('#')
+        ? `<span class="cmt">${escapeHtml(line)}</span>`
+        : escapeHtml(line),
+    )
+    .join('\n');
+}
 
 /** Stroke icons for each capability, in dict order. */
 const featureIcons = [
@@ -270,34 +281,51 @@ const featureIcons = [
   <div class="container">
     <h2 class="section-label">{dict.product.quickStart}</h2>
 
-    <div class="code-block">
-      <div class="code-head">
-        <span>bash</span>
-        <button
-          class="copy-btn"
-          type="button"
-          data-copy-target="quickstart-code"
-          data-label-copy={dict.product.copy}
-          data-label-copied={dict.product.copied}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-            <path
-              d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
-            ></path>
-          </svg>
-          <span class="copy-label">{dict.product.copy}</span>
-        </button>
-      </div>
-      <pre id="quickstart-code"><code set:html={quickStartHtml} /></pre>
+    <div class="quickstart-steps">
+      {
+        product.quickStart.map((step, i) => {
+          const stepId = `quickstart-code-${i}`;
+          const title = stepTitle(step.titleKey);
+          return (
+            <div class="quickstart-step">
+              <div class="quickstart-step-head">
+                <span class="step-number">{i + 1}</span>
+                <span class="step-title">{title}</span>
+                <span class="step-lang">{step.language}</span>
+              </div>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>{step.language}</span>
+                  <button
+                    class="copy-btn"
+                    type="button"
+                    data-copy-target={stepId}
+                    data-label-copy={dict.product.copy}
+                    data-label-copied={dict.product.copied}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                      <path
+                        d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+                      ></path>
+                    </svg>
+                    <span class="copy-label">{dict.product.copy}</span>
+                  </button>
+                </div>
+                <pre id={stepId}><code set:html={highlightComments(step.code)} /></pre>
+              </div>
+            </div>
+          );
+        })
+      }
     </div>
   </div>
 </section>
