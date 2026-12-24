@@ -27,7 +27,7 @@ export const products: ProductMeta[] = [
     repoUrl: 'https://github.com/alserok/lightrail',
     docsUrl: 'https://github.com/alserok/lightrail#documentation',
     dockerUrl: 'https://hub.docker.com/r/alserok/lightrail',
-    chips: ['mcp', 'cli', 'apache-2.0', 'sidecar', 'validation', 'secrets', 'telemetry'],
+    chips: ['apache-2.0', 'ai', 'mcp', 'sidecar', 'validation', 'secrets', 'telemetry', 'masking'],
     roadmap: ['HTTP/2', 'gRPC', 'SQL', 'WebSocket'],
   },
   {
@@ -37,7 +37,7 @@ export const products: ProductMeta[] = [
     repoUrl: 'https://github.com/alserok/canvy',
     docsUrl: 'https://github.com/alserok/canvy#documentation',
     dockerUrl: 'https://hub.docker.com/r/alserok/canvy',
-    chips: ['Linux', 'kernel-native', 'YAML policy', 'cgroups v2', 'k8s operator'],
+    chips: ['apache-2.0', 'ai', 'isolated sandbox', 'k8s operator'],
     roadmap: ['macOS (VZ)', 'Windows (Job Objects)', 'GPU passthrough', 'WASM fallback', 'sandbox'],
   },
   {
@@ -47,7 +47,7 @@ export const products: ProductMeta[] = [
     repoUrl: 'https://github.com/alserok/gatex',
     docsUrl: 'https://github.com/alserok/gatex#documentation',
     dockerUrl: 'https://hub.docker.com/r/alserok/gatex',
-    chips: ['LLM-native', 'KV-cache aware', 'vLLM', 'SGLang', 'Go'],
+    chips: ['apache-2.0', 'tokens rate limiting', 'vLLM', 'kv-aware routing', 'authorization'],
     roadmap: ['TensorRT-LLM', 'Multi-tenant isolation', 'Prompt cache sharing', 'OpenAI-compatible admin API'],
   },
 ];
