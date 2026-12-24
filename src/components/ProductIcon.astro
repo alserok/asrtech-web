@@ -9,15 +9,16 @@ interface Props {
 
 const { slug, size = 'md' } = Astro.props;
 
-/** Prepared brand icons live in /public/icons. */
-const iconSrc =
-  slug === 'lightrail' ? asset('icons/lightrail-white.png') : null;
+/** Prepared brand icons live in /public/icons; anything else uses the fallback glyph. */
+const brandIcons: Record<string, string> = {
+  lightrail: asset('icons/lightrail-white.png'),
+  canvy: asset('icons/canvy-white.png'),
+};
+const iconSrc = brandIcons[slug] ?? null;
 
-/** Fallback SVG path — terminal glyph for canvy, generic lightning bolt for anything else. */
+/** Fallback SVG path — generic lightning bolt for products without an icon yet. */
 const fallbackGlyph =
-  slug === 'canvy'
-    ? '<path d="M4 6h10M4 10h10M4 14h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity="0.55"/><path d="M4 18l4-4-4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
-    : '<path d="M4 6.5h16M4 17.5h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity="0.55"/><path d="M13.6 3.5L6.5 13.2h4.6L9.7 20.5l7.4-10.2h-4.7l1.2-6.8z" fill="currentColor"/>';
+  '<path d="M4 6.5h16M4 17.5h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity="0.55"/><path d="M13.6 3.5L6.5 13.2h4.6L9.7 20.5l7.4-10.2h-4.7l1.2-6.8z" fill="currentColor"/>';
 ---
 
 <span

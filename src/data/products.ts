@@ -77,7 +77,7 @@ rules:
         titleKey: 'compose',
         language: 'bash',
         code:
-`git clone --branch beta --depth 1 https://github.com/alserok/lightrail.git
+`git clone --depth 1 https://github.com/alserok/lightrail.git
 cd lightrail
 docker compose -f examples/docker/docker-compose.yml up`,
       },
@@ -85,9 +85,9 @@ docker compose -f examples/docker/docker-compose.yml up`,
         titleKey: 'k8s',
         language: 'bash',
         code:
-`kubectl apply -f https://raw.githubusercontent.com/alserok/lightrail/beta/examples/kubernetes/serviceaccount.yaml
-kubectl apply -f https://raw.githubusercontent.com/alserok/lightrail/beta/examples/kubernetes/configmap.yaml
-kubectl apply -f https://raw.githubusercontent.com/alserok/lightrail/beta/examples/kubernetes/deployment.yaml`,
+`kubectl apply -f https://raw.githubusercontent.com/alserok/lightrail/main/examples/kubernetes/serviceaccount.yaml
+kubectl apply -f https://raw.githubusercontent.com/alserok/lightrail/main/examples/kubernetes/configmap.yaml
+kubectl apply -f https://raw.githubusercontent.com/alserok/lightrail/main/examples/kubernetes/deployment.yaml`,
       },
     ],
   },
