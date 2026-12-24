@@ -50,6 +50,7 @@ export const es: Dict = {
     starsLabel: 'estrellas en GitHub',
     status: {
       'in-development': 'En desarrollo',
+      beta: 'Beta',
       released: 'Publicado',
       planned: 'Planificado',
     },
@@ -114,17 +115,19 @@ export const es: Dict = {
         text: 'Caché por regla en proceso, Redis o en disco. Un fallo de caché en tiempo de ejecución cuenta como miss, nunca como bloqueo.',
       },
       {
-        title: 'Trazas de OpenTelemetry',
-        text: 'Cada decisión se traza por OTLP con códigos de error JSON estables sobre los que se puede alertar.',
+        title: 'Trazas y métricas de OpenTelemetry',
+        text: 'Cada decisión se traza por OTLP con códigos de error JSON estables sobre los que se puede alertar. Las métricas de peticiones, caché y políticas se exportan por OTLP o mediante un scrape de Prometheus.',
       },
     ],
     steps: {
-      compose: 'Añadir Lightrail a tu Docker Compose',
-      helm: 'O instalar vía Helm (Kubernetes)',
+      policy: 'Escribir tu primera política',
+      validate: 'Validarla con la imagen publicada',
+      compose: 'Ejecutar la demo completa del agente con Docker Compose (Linux o WSL2)',
+      k8s: 'O desplegar el sidecar en Kubernetes',
     },
-    dockerPull: 'docker pull alserok/lightrail:latest',
+    dockerPull: 'docker pull ghcr.io/alserok/lightrail:latest',
     statusNote:
-      'Lightrail está en desarrollo activo. El camino principal ya funciona; la compatibilidad con HTTP/2, gRPC, SQL y WebSocket está en camino.',
+      'Lightrail 0.0.1 es la primera beta pública. La captura transparente en Linux, la validación con JSON Schema, la intermediación de secretos, el enmascaramiento, la caché, las trazas y las métricas ya funcionan; HTTP/2, gRPC, SQL y WebSocket aún no están implementados.',
     callout:
       'Falla cerrado: un destino que no coincide, un secreto ausente o una carga que no se puede inspeccionar se rechazan — nunca se reenvían.',
   },

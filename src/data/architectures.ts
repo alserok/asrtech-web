@@ -107,7 +107,7 @@ export const lightrail: ArchDiagram = {
     {
       id: 'otlp',
       label: 'OTLP Collector',
-      sub: 'traces · JSON error codes',
+      sub: 'traces · metrics · error codes',
       kind: 'infra',
       x: 800,
       y: 280,

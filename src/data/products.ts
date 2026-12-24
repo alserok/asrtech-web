@@ -1,4 +1,4 @@
-export type ProductStatus = 'in-development' | 'released' | 'planned';
+export type ProductStatus = 'in-development' | 'beta' | 'released' | 'planned';
 
 export interface ProductMeta {
   /** URL slug: /products/<slug> */
@@ -38,36 +38,56 @@ export interface QuickStartStep {
 export const products: ProductMeta[] = [
   {
     slug: 'lightrail',
-    status: 'in-development',
+    status: 'beta',
     path: 'products/lightrail',
     repoUrl: 'https://github.com/alserok/lightrail',
     docsUrl: 'https://github.com/alserok/lightrail#documentation',
-    dockerUrl: 'https://hub.docker.com/r/alserok/lightrail',
+    dockerUrl: 'https://github.com/alserok/lightrail/pkgs/container/lightrail',
     chips: ['apache-2.0', 'ai', 'mcp', 'sidecar', 'validation', 'secrets', 'telemetry', 'masking'],
     roadmap: ['HTTP/2', 'gRPC', 'SQL', 'WebSocket'],
     quickStart: [
       {
-        titleKey: 'compose',
+        titleKey: 'policy',
         language: 'yaml',
         code:
-`services:
-  your-app:
-    image: your-app:latest
-  lightrail:
-    image: alserok/lightrail:latest
-    network_mode: service:your-app
-    volumes:
-      - ./lightrail.yaml:/etc/lightrail/lightrail.yaml:ro
-    environment:
-      - LIGHTRAIL_CONFIG=/etc/lightrail/lightrail.yaml`,
+`port: 15001
+throughput:
+  max_concurrent_connections: 64
+
+rules:
+  - endpoint:
+      type: exact
+      value: api.openai.com
+    rule:
+      upstream_timeout: 30s
+      schema:
+        type: object
+        required: [model, messages]`,
       },
       {
-        titleKey: 'helm',
+        titleKey: 'validate',
         language: 'bash',
         code:
-`helm repo add alserok oci://ghcr.io/alserok/charts
-helm install lightrail alserok/lightrail \\
-  --set-file config=lightrail.yaml`,
+`docker run --rm \\
+  -v "\${PWD}/lightrail.yaml:/c.yaml:ro" \\
+  ghcr.io/alserok/lightrail:latest \\
+  --validate --config /c.yaml`,
+      },
+      {
+        titleKey: 'compose',
+        language: 'bash',
+        code:
+`git clone --branch beta --depth 1 https://github.com/alserok/lightrail.git
+cd lightrail
+docker compose -f examples/docker/docker-compose.yml up`,
+      },
+      {
+        titleKey: 'k8s',
+        language: 'bash',
+        code:
+`kubectl apply -f https://raw.githubusercontent.com/alserok/lightrail/beta/examples/kubernetes/serviceaccount.yaml
+kubectl apply -f https://raw.githubusercontent.com/alserok/lightrail/beta/examples/kubernetes/configmap.yaml
+kubectl apply -f https://raw.githubusercontent.com/alserok/lightrail/beta/examples/kubernetes/deployment.yaml`,
       },
     ],
   },

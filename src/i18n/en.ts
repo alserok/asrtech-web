@@ -48,6 +48,7 @@ export const en = {
     starsLabel: 'GitHub stars',
     status: {
       'in-development': 'In development',
+      beta: 'Beta',
       released: 'Released',
       planned: 'Planned',
     } as Record<string, string>,
@@ -112,17 +113,19 @@ export const en = {
         text: 'Per-rule caching in-process, Redis, or embedded on-disk. A runtime cache failure degrades to a miss, never a block.',
       },
       {
-        title: 'OpenTelemetry tracing',
-        text: 'Every decision is traced over OTLP with stable JSON error codes you can alert on.',
+        title: 'OpenTelemetry tracing & metrics',
+        text: 'Every decision is traced over OTLP with stable JSON error codes you can alert on. Request, cache and policy metrics export over OTLP or a Prometheus scrape.',
       },
     ],
     steps: {
-      compose: 'Add Lightrail to your Docker Compose',
-      helm: 'Or install via Helm (Kubernetes)',
+      policy: 'Write your first policy',
+      validate: 'Validate it with the published image',
+      compose: 'Run the full agent demo with Docker Compose (Linux or WSL2)',
+      k8s: 'Or deploy the sidecar on Kubernetes',
     },
-    dockerPull: 'docker pull alserok/lightrail:latest',
+    dockerPull: 'docker pull ghcr.io/alserok/lightrail:latest',
     statusNote:
-      'Lightrail is under active development. The core path works today; HTTP/2, gRPC, SQL and WebSocket support are on the way.',
+      'Lightrail 0.0.1 is the first public beta. Transparent Linux capture, JSON Schema validation, secret brokering, masking, caching, tracing and metrics work today; HTTP/2, gRPC, SQL and WebSocket are not implemented yet.',
     callout:
       'It fails closed. An unmatched destination, a missing secret, or a payload it cannot inspect is refused — never forwarded.',
   },
