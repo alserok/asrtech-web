@@ -16,6 +16,25 @@ export const en = {
     products: 'Products',
     github: 'GitHub',
   },
+  search: {
+    open: 'Search',
+    placeholder: 'Search products, capabilities, commands…',
+    close: 'Close search',
+    noResults: 'No results for “{query}”',
+    noResultsHint: 'Try a product name, capability, or command.',
+    groups: {
+      product: 'Product',
+      page: 'Principle',
+      section: 'Section',
+      feature: 'Capability',
+      command: 'Quick start',
+    },
+    hints: {
+      navigate: 'Navigate',
+      open: 'Open',
+      close: 'Close',
+    },
+  },
   hero: {
     eyebrow: 'Software hub',
     title: 'Minimal software, built to be trusted.',

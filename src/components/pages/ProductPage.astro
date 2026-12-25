@@ -171,7 +171,7 @@ const featureIcons = [
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="overview">
   <div class="container">
     <h2 class="section-label">{dict.product.overview}</h2>
     <div class="prose">
@@ -181,7 +181,7 @@ const featureIcons = [
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="capabilities">
   <div class="container">
     <h2 class="section-label">{dict.product.capabilities}</h2>
     <div class="feature-grid">
@@ -201,7 +201,7 @@ const featureIcons = [
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="architecture">
   <div class="container">
     <h2 class="section-label">{dict.product.architecture}</h2>
     <div class="arch-container">
@@ -210,7 +210,7 @@ const featureIcons = [
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="releases">
   <div class="container">
     <h2 class="section-label">{dict.product.releases}</h2>
     {
@@ -277,7 +277,7 @@ const featureIcons = [
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="quick-start">
   <div class="container">
     <h2 class="section-label">{dict.product.quickStart}</h2>
 
@@ -287,7 +287,7 @@ const featureIcons = [
           const stepId = `quickstart-code-${i}`;
           const title = stepTitle(step.titleKey);
           return (
-            <div class="quickstart-step">
+            <div class="quickstart-step" id={`quickstart-${step.titleKey}`}>
               <div class="quickstart-step-head">
                 <span class="step-number">{i + 1}</span>
                 <span class="step-title">{title}</span>
@@ -330,7 +330,7 @@ const featureIcons = [
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="docker">
   <div class="container">
     <h2 class="section-label">{dict.product.docker}</h2>
 
@@ -415,7 +415,7 @@ const featureIcons = [
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="status">
   <div class="container">
     <h2 class="section-label">{dict.product.statusTitle}</h2>
     <p class="status-note">{copy.statusNote}</p>

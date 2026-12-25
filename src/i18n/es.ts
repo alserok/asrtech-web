@@ -18,6 +18,25 @@ export const es: Dict = {
     products: 'Productos',
     github: 'GitHub',
   },
+  search: {
+    open: 'Buscar',
+    placeholder: 'Busca productos, capacidades, comandos…',
+    close: 'Cerrar búsqueda',
+    noResults: 'Sin resultados para «{query}»',
+    noResultsHint: 'Prueba con el nombre de un producto, una capacidad o un comando.',
+    groups: {
+      product: 'Producto',
+      page: 'Principio',
+      section: 'Sección',
+      feature: 'Capacidad',
+      command: 'Inicio rápido',
+    },
+    hints: {
+      navigate: 'Navegar',
+      open: 'Abrir',
+      close: 'Cerrar',
+    },
+  },
   hero: {
     eyebrow: 'Hub de software',
     title: 'Software minimalista en el que se puede confiar.',

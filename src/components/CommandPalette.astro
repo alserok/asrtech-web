@@ -1,0 +1,504 @@
+---
+import { getDict, type Locale } from '../i18n';
+import { buildSearchIndex } from '../lib/search';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDict(locale);
+const index = buildSearchIndex(locale);
+/** Escape `<` so a `</script>` inside a code snippet can never close the JSON tag. */
+const serializedIndex = JSON.stringify(index).replace(/</g, '\\u003c');
+const serializedLabels = JSON.stringify(dict.search.groups);
+---
+
+<dialog
+  class="command-palette"
+  id="command-palette"
+  aria-label={dict.search.open}
+  data-labels={serializedLabels}
+  data-empty-template={dict.search.noResults}
+>
+  <div class="palette-search">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7"></circle>
+      <path d="M20 20l-3.8-3.8"></path>
+    </svg>
+
+    <input
+      class="palette-input"
+      id="palette-input"
+      type="text"
+      role="combobox"
+      aria-label={dict.search.open}
+      aria-expanded="true"
+      aria-controls="palette-results"
+      aria-autocomplete="list"
+      aria-haspopup="listbox"
+      placeholder={dict.search.placeholder}
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      enterkeyhint="go"
+    />
+
+    <button
+      class="palette-close"
+      type="button"
+      data-search-close
+      aria-label={dict.search.close}
+      title={dict.search.close}
+    >
+      <kbd>Esc</kbd>
+    </button>
+  </div>
+
+  <div class="palette-body">
+    <ul
+      class="palette-results"
+      id="palette-results"
+      role="listbox"
+      aria-label={dict.search.open}
+      hidden
+    >
+    </ul>
+
+    <div class="palette-empty" id="palette-empty" role="status" hidden>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M20 20l-3.8-3.8"></path>
+      </svg>
+      <p class="palette-empty-title" id="palette-empty-title"></p>
+      <p class="palette-empty-hint">{dict.search.noResultsHint}</p>
+    </div>
+  </div>
+
+  <div class="palette-footer" aria-hidden="true">
+    <span class="palette-hint">
+      <kbd>↑</kbd><kbd>↓</kbd>
+      <span>{dict.search.hints.navigate}</span>
+    </span>
+    <span class="palette-hint">
+      <kbd>↵</kbd>
+      <span>{dict.search.hints.open}</span>
+    </span>
+    <span class="palette-hint">
+      <kbd>Esc</kbd>
+      <span>{dict.search.hints.close}</span>
+    </span>
+  </div>
+</dialog>
+
+<script type="application/json" id="palette-index" set:html={serializedIndex} />
+
+<script>
+  type EntryType = 'product' | 'page' | 'section' | 'feature' | 'command';
+
+  interface Entry {
+    type: EntryType;
+    title: string;
+    subtitle: string;
+    text: string;
+    href: string;
+    keywords?: string;
+  }
+
+  interface Prepared {
+    entry: Entry;
+    index: number;
+    title: string;
+    subtitle: string;
+    text: string;
+    keywords: string;
+  }
+
+  interface Scored {
+    item: Prepared;
+    score: number;
+  }
+
+  const dialogEl = document.getElementById(
+    'command-palette',
+  ) as HTMLDialogElement | null;
+  const inputEl = document.getElementById(
+    'palette-input',
+  ) as HTMLInputElement | null;
+  const listEl = document.getElementById(
+    'palette-results',
+  ) as HTMLUListElement | null;
+  const emptyEl = document.getElementById('palette-empty');
+  const emptyTitleEl = document.getElementById('palette-empty-title');
+  const dataEl = document.getElementById('palette-index');
+
+  if (dialogEl && inputEl && listEl && emptyEl && emptyTitleEl && dataEl) {
+    // Non-null aliases so the helpers below can close over them safely.
+    const dialog = dialogEl;
+    const input = inputEl;
+    const list = listEl;
+    const empty = emptyEl;
+    const emptyTitle = emptyTitleEl;
+
+    const entries = JSON.parse(dataEl.textContent || '[]') as Entry[];
+    const labels = JSON.parse(
+      dialog.dataset.labels || '{}',
+    ) as Record<EntryType, string>;
+    const emptyTemplate = dialog.dataset.emptyTemplate || '{query}';
+
+    const MAX_RESULTS = 14;
+    const DEFAULT_TYPES: EntryType[] = ['product', 'page'];
+    const TYPE_BOOST: Record<EntryType, number> = {
+      product: 14,
+      page: 4,
+      section: 5,
+      feature: 8,
+      command: 12,
+    };
+
+    const ICONS: Record<EntryType, string> = {
+      product:
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2L12 2.5z"/><path d="M3.5 7.2L12 12l8.5-4.8M12 12v9.5"/></svg>',
+      page:
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg>',
+      section:
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3L7.5 21M16.5 3L15 21M4 8.5h16M3.5 15.5h16"/></svg>',
+      feature:
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.6L20 10.8l-5.8 2.2L12 18.6l-2.2-5.6L4 10.8l5.8-2.2L12 3z"/></svg>',
+      command:
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l5 6-5 6M11.5 18H20"/></svg>',
+    };
+
+    const fold = (value: string): string =>
+      value
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+
+    const escapeRegExp = (value: string): string =>
+      value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    const prepared: Prepared[] = entries.map((entry, index) => {
+      const keywords = entry.keywords ?? '';
+      return {
+        entry,
+        index,
+        title: fold(entry.title),
+        subtitle: fold(entry.subtitle),
+        text: fold(entry.text),
+        keywords: fold(keywords),
+      };
+    });
+
+    let activeIndex = -1;
+    let activeLinks: HTMLAnchorElement[] = [];
+
+    function tokenize(query: string): string[] {
+      const folded = fold(query).trim();
+      if (!folded) return [];
+      return Array.from(new Set(folded.split(/\s+/).filter(Boolean))).slice(
+        0,
+        8,
+      );
+    }
+
+    function scoreItem(item: Prepared, tokens: string[], phrase: string): number {
+      let score = 0;
+
+      for (const token of tokens) {
+        let tokenScore = 0;
+        if (item.title === token) tokenScore = 130;
+        else if (item.title.startsWith(token)) tokenScore = 100;
+        else if (item.title.includes(token)) tokenScore = 72;
+        else if (item.keywords.includes(token)) tokenScore = 46;
+        else if (item.subtitle.includes(token)) tokenScore = 40;
+        else if (item.text.includes(token)) tokenScore = 22;
+        else return 0;
+        score += tokenScore;
+      }
+
+      if (tokens.length > 1) {
+        if (item.title.includes(phrase)) score += 90;
+        else if (item.subtitle.includes(phrase)) score += 45;
+        else if (item.text.includes(phrase)) score += 25;
+        else if (item.keywords.includes(phrase)) score += 20;
+      }
+
+      return score + TYPE_BOOST[item.entry.type];
+    }
+
+    function search(query: string): Scored[] {
+      const folded = fold(query).trim();
+      const tokens = tokenize(query);
+
+      if (!folded) {
+        return prepared
+          .filter((item) => DEFAULT_TYPES.includes(item.entry.type))
+          .map((item) => ({ item, score: 0 }));
+      }
+
+      return prepared
+        .map((item) => ({ item, score: scoreItem(item, tokens, folded) }))
+        .filter((result) => result.score > 0)
+        .sort((a, b) => b.score - a.score || a.item.index - b.item.index)
+        .slice(0, MAX_RESULTS);
+    }
+
+    function appendHighlighted(
+      target: HTMLElement,
+      text: string,
+      tokens: string[],
+    ): void {
+      target.textContent = '';
+      if (!tokens.length) {
+        target.textContent = text;
+        return;
+      }
+
+      const pattern = tokens
+        .slice()
+        .sort((a, b) => b.length - a.length)
+        .map(escapeRegExp)
+        .join('|');
+      const re = new RegExp(`(${pattern})`, 'gi');
+      let last = 0;
+      let match: RegExpExecArray | null;
+
+      while ((match = re.exec(text)) !== null) {
+        if (match.index > last) {
+          target.append(
+            document.createTextNode(text.slice(last, match.index)),
+          );
+        }
+        const mark = document.createElement('mark');
+        mark.textContent = match[0];
+        target.append(mark);
+        last = match.index + match[0].length;
+        if (match[0].length === 0) re.lastIndex += 1;
+      }
+
+      if (last < text.length) {
+        target.append(document.createTextNode(text.slice(last)));
+      }
+    }
+
+    function setActive(index: number, scroll = true): void {
+      if (index < 0 || index >= activeLinks.length) {
+        activeIndex = -1;
+        activeLinks.forEach((link) =>
+          link.setAttribute('aria-selected', 'false'),
+        );
+        input.removeAttribute('aria-activedescendant');
+        return;
+      }
+
+      activeIndex = index;
+      activeLinks.forEach((link, i) => {
+        link.setAttribute('aria-selected', String(i === index));
+      });
+
+      const active = activeLinks[index];
+      input.setAttribute('aria-activedescendant', active.id);
+      if (scroll) active.scrollIntoView({ block: 'nearest' });
+    }
+
+    function render(query: string): void {
+      const results = search(query);
+      const tokens = tokenize(query);
+
+      list.innerHTML = '';
+      activeLinks = [];
+      activeIndex = results.length ? 0 : -1;
+
+      if (!results.length) {
+        list.hidden = true;
+        empty.hidden = false;
+        emptyTitle.textContent = emptyTemplate.replace(
+          '{query}',
+          query.trim(),
+        );
+        input.setAttribute('aria-expanded', 'false');
+        input.removeAttribute('aria-activedescendant');
+        return;
+      }
+
+      empty.hidden = true;
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+
+      const fragment = document.createDocumentFragment();
+
+      results.forEach(({ item }, index) => {
+        const { entry } = item;
+
+        const li = document.createElement('li');
+        li.setAttribute('role', 'presentation');
+
+        const link = document.createElement('a');
+        link.className = 'palette-item';
+        link.id = `palette-option-${index}`;
+        link.href = entry.href;
+        link.setAttribute('role', 'option');
+        link.setAttribute('aria-selected', 'false');
+        link.tabIndex = -1;
+
+        const icon = document.createElement('span');
+        icon.className = 'palette-item-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.innerHTML = ICONS[entry.type] ?? ICONS.section;
+
+        const main = document.createElement('span');
+        main.className = 'palette-item-main';
+
+        const title = document.createElement('span');
+        title.className = 'palette-item-title';
+        appendHighlighted(title, entry.title, tokens);
+
+        const subtitle = document.createElement('span');
+        subtitle.className = 'palette-item-sub';
+        appendHighlighted(subtitle, entry.subtitle, tokens);
+
+        main.append(title, subtitle);
+
+        const previewText = entry.text.replace(/\s+/g, ' ').trim();
+        if (previewText) {
+          const preview = document.createElement('span');
+          preview.className = 'palette-item-text';
+          appendHighlighted(preview, previewText, tokens);
+          main.append(preview);
+        }
+
+        const kind = document.createElement('span');
+        kind.className = 'palette-item-kind';
+        kind.textContent = labels[entry.type] ?? entry.type;
+
+        link.append(icon, main, kind);
+        li.append(link);
+        fragment.append(li);
+        activeLinks.push(link);
+      });
+
+      list.append(fragment);
+      setActive(0, false);
+    }
+
+    function openPalette(): void {
+      if (dialog.open) return;
+      input.value = '';
+      render('');
+      dialog.showModal();
+      document.documentElement.classList.add('palette-open');
+      requestAnimationFrame(() => {
+        input.focus();
+        input.select();
+      });
+    }
+
+    const triggers = document.querySelectorAll<HTMLElement>(
+      '[data-search-open]',
+    );
+    triggers.forEach((trigger) =>
+      trigger.addEventListener('click', openPalette),
+    );
+
+    // Show the platform-native shortcut on the trigger badge.
+    const platform =
+      (
+        navigator as Navigator & {
+          userAgentData?: { platform?: string };
+        }
+      ).userAgentData?.platform || navigator.userAgent;
+    const isMac = /Mac|iPhone|iPad|iPod/i.test(platform);
+    const shortcutLabel = isMac ? '⌘K' : 'Ctrl K';
+    document
+      .querySelectorAll<HTMLElement>('[data-search-kbd]')
+      .forEach((badge) => {
+        badge.textContent = shortcutLabel;
+      });
+    triggers.forEach((trigger) => {
+      const label = trigger.getAttribute('aria-label');
+      if (label) trigger.title = `${label} (${shortcutLabel})`;
+    });
+
+    dialog.querySelectorAll<HTMLElement>('[data-search-close]').forEach((btn) =>
+      btn.addEventListener('click', () => dialog.close()),
+    );
+
+    // Clicking the dimmed backdrop (the dialog element itself) closes it.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    dialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('palette-open');
+      input.value = '';
+      input.removeAttribute('aria-activedescendant');
+      activeLinks = [];
+      activeIndex = -1;
+    });
+
+    input.addEventListener('input', () => render(input.value));
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        if (!activeLinks.length) return;
+        event.preventDefault();
+        const delta = event.key === 'ArrowDown' ? 1 : -1;
+        setActive(
+          (activeIndex + delta + activeLinks.length) % activeLinks.length,
+        );
+        return;
+      }
+
+      if (event.key === 'Enter') {
+        if (activeIndex >= 0 && activeLinks[activeIndex]) {
+          event.preventDefault();
+          activeLinks[activeIndex].click();
+        }
+      }
+    });
+
+    list.addEventListener('pointermove', (event) => {
+      const target = event.target as Element | null;
+      const link = target?.closest<HTMLAnchorElement>('.palette-item');
+      if (!link) return;
+      const index = activeLinks.indexOf(link);
+      if (index >= 0 && index !== activeIndex) setActive(index, false);
+    });
+
+    list.addEventListener('click', (event) => {
+      const target = event.target as Element | null;
+      if (target?.closest('.palette-item')) dialog.close();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.altKey || event.shiftKey) return;
+      const isK = event.code === 'KeyK' || event.key.toLowerCase() === 'k';
+      if (!isK || !(event.ctrlKey || event.metaKey)) return;
+
+      event.preventDefault();
+      if (dialog.open) {
+        input.focus();
+        input.select();
+      } else {
+        openPalette();
+      }
+    });
+  }
+</script>
