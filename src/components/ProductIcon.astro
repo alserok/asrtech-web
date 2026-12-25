@@ -13,10 +13,11 @@ const { slug, size = 'md' } = Astro.props;
 const brandIcons: Record<string, string> = {
   lightrail: asset('icons/lightrail-white.png'),
   canvy: asset('icons/canvy-white.png'),
+  gatex: asset('icons/gatex-white.png'),
 };
 const iconSrc = brandIcons[slug] ?? null;
 
-/** Fallback SVG path — generic lightning bolt for products without an icon yet. */
+/** Fallback SVG glyph for any future product that has no brand icon yet. */
 const fallbackGlyph =
   '<path d="M4 6.5h16M4 17.5h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity="0.55"/><path d="M13.6 3.5L6.5 13.2h4.6L9.7 20.5l7.4-10.2h-4.7l1.2-6.8z" fill="currentColor"/>';
 ---
