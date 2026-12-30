@@ -1,0 +1,45 @@
+---
+/**
+ * Interactive 3D scene for the Lightrail product page.
+ *
+ * A low-poly light-rail train loops through a glowing green gate (the
+ * sidecar); request packets ride the same line — green ones pass, red ones
+ * are denied. three.js loads lazily via dynamic import; without WebGL the
+ * panel removes itself, and with prefers-reduced-motion it renders a
+ * single static frame.
+ */
+import { getDict, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const train = getDict(locale).lightrail.train;
+---
+
+<div class="train-scene">
+  <canvas
+    id="lightrail-train-canvas"
+    role="img"
+    aria-label={train.label}
+  ></canvas>
+  <p class="train-hint">{train.hint}</p>
+</div>
+
+<script>
+  const canvas = document.getElementById(
+    'lightrail-train-canvas',
+  ) as HTMLCanvasElement | null;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (canvas) {
+    import('../scripts/lightrail-train')
+      .then(({ initLightrailTrain }) => initLightrailTrain(canvas, reduced))
+      .catch((err) => {
+        // No WebGL — drop the panel instead of showing a blank box.
+        console.warn('lightrail train disabled:', err);
+        canvas.closest('.train-scene')?.remove();
+      });
+  }
+</script>

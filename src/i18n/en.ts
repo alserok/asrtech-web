@@ -167,6 +167,11 @@ export const en = {
         },
       },
     },
+    train: {
+      label:
+        'Interactive 3D scene: a light-rail train carries agent traffic through the Lightrail gate — green packets pass, red ones are denied.',
+      hint: 'drag to orbit · scroll to zoom',
+    },
     steps: {
       policy: 'Write your first policy',
       validate: 'Validate it with the published image',

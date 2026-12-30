@@ -1631,6 +1631,42 @@ p {
   background: #141615;
 }
 
+/* ----------------------------- 3D train scene ----------------------------- */
+.train-scene {
+  position: relative;
+  margin-top: 38px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--bg-soft);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.train-scene canvas {
+  display: block;
+  width: 100%;
+  height: clamp(260px, 36vw, 420px);
+  touch-action: none;
+  cursor: grab;
+}
+
+.train-scene canvas:active {
+  cursor: grabbing;
+}
+
+.train-hint {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  pointer-events: none;
+  user-select: none;
+}
+
 /* ------------------------ supported providers table ----------------------- */
 .compat-intro {
   max-width: 72ch;
