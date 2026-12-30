@@ -1237,68 +1237,92 @@ p {
 }
 
 /* --- nodes: kind-driven fills & strokes -------------------------------- */
-.arch-canvas .node rect {
+.arch-canvas .node .shape {
   stroke-width: 1.4;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.06));
   transition: filter 0.18s var(--ease);
 }
 
-.arch-canvas .node:hover rect {
+.arch-canvas .node:hover .shape {
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.12));
 }
 
-/* service — primary accent (the product itself) */
-.arch-canvas .node-service rect {
+/* workloads (Deployment / StatefulSet / Pod) — primary accent */
+.arch-canvas .node-deployment .shape,
+.arch-canvas .node-statefulset .shape,
+.arch-canvas .node-pod .shape {
   fill: var(--arch-service-fill, #ecfdf5);
   stroke: var(--accent);
   stroke-width: 1.8;
 }
-[data-theme='dark'] .arch-canvas .node-service rect {
+[data-theme='dark'] .arch-canvas .node-deployment .shape,
+[data-theme='dark'] .arch-canvas .node-statefulset .shape,
+[data-theme='dark'] .arch-canvas .node-pod .shape {
   fill: #064e3b;
 }
 
-/* user — neutral actor outside the system */
-.arch-canvas .node-user rect {
-  fill: var(--arch-user-fill, #ffffff);
-  stroke: #9ca3af;
-}
-[data-theme='dark'] .arch-canvas .node-user rect {
-  fill: #1c1f1e;
-  stroke: #4b5563;
-}
-
-/* infra — cool blue (Vault, OTLP, Cache) */
-.arch-canvas .node-infra rect {
+/* service — cool blue hexagon */
+.arch-canvas .node-service .shape {
   fill: var(--arch-infra-fill, #f0f9ff);
   stroke: #0284c7;
+  stroke-width: 1.7;
 }
-[data-theme='dark'] .arch-canvas .node-infra rect {
+[data-theme='dark'] .arch-canvas .node-service .shape {
   fill: #0c4a6e;
   stroke: #38bdf8;
 }
 
-/* process — cool purple (the sandboxed thing) */
-.arch-canvas .node-process rect {
+/* config — amber ConfigMap document */
+.arch-canvas .node-config .shape {
+  fill: var(--arch-data-fill, #fef3c7);
+  stroke: #d97706;
+}
+[data-theme='dark'] .arch-canvas .node-config .shape {
+  fill: #78350f;
+  stroke: #fbbf24;
+}
+.arch-canvas .node-config .shape-fold {
+  fill: none;
+  stroke: #d97706;
+  stroke-width: 1.2;
+  filter: none;
+}
+[data-theme='dark'] .arch-canvas .node-config .shape-fold {
+  stroke: #fbbf24;
+}
+
+/* crd — violet custom resource */
+.arch-canvas .node-crd .shape {
   fill: var(--arch-process-fill, #faf5ff);
   stroke: #a855f7;
 }
-[data-theme='dark'] .arch-canvas .node-process rect {
+[data-theme='dark'] .arch-canvas .node-crd .shape {
   fill: #3b0764;
   stroke: #c084fc;
 }
 
-/* data — amber sticky-note (YAML, Policy) */
-.arch-canvas .node-data rect {
-  fill: var(--arch-data-fill, #fef3c7);
-  stroke: #d97706;
+/* user — neutral actor outside the cluster */
+.arch-canvas .node-user .shape {
+  fill: var(--arch-user-fill, #ffffff);
+  stroke: #9ca3af;
 }
-[data-theme='dark'] .arch-canvas .node-data rect {
-  fill: #78350f;
-  stroke: #fbbf24;
+[data-theme='dark'] .arch-canvas .node-user .shape {
+  fill: #1c1f1e;
+  stroke: #4b5563;
 }
 
-/* boundary — transparent, dashed outline (Kernel, zone) */
-.arch-canvas .node-boundary rect {
+/* process — cool purple (CLI, isolated process) */
+.arch-canvas .node-process .shape {
+  fill: var(--arch-process-fill, #faf5ff);
+  stroke: #a855f7;
+}
+[data-theme='dark'] .arch-canvas .node-process .shape {
+  fill: #3b0764;
+  stroke: #c084fc;
+}
+
+/* boundary — transparent, dashed outline (namespace, cluster, kernel) */
+.arch-canvas .node-boundary .shape {
   fill: transparent;
   stroke: var(--muted, #6b7280);
   stroke-width: 1.4;
@@ -1314,6 +1338,48 @@ p {
   height: 100%;
   pointer-events: none;
   line-height: 1.25;
+}
+
+.arch-canvas .node-badge {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 640;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+  color: var(--muted);
+}
+
+.arch-canvas .node-deployment .node-badge,
+.arch-canvas .node-statefulset .node-badge,
+.arch-canvas .node-pod .node-badge {
+  color: var(--accent-strong, #15803d);
+}
+[data-theme='dark'] .arch-canvas .node-deployment .node-badge,
+[data-theme='dark'] .arch-canvas .node-statefulset .node-badge,
+[data-theme='dark'] .arch-canvas .node-pod .node-badge {
+  color: var(--accent);
+}
+
+.arch-canvas .node-service .node-badge {
+  color: #0369a1;
+}
+[data-theme='dark'] .arch-canvas .node-service .node-badge {
+  color: #7dd3fc;
+}
+
+.arch-canvas .node-config .node-badge {
+  color: #92400e;
+}
+[data-theme='dark'] .arch-canvas .node-config .node-badge {
+  color: #fde68a;
+}
+
+.arch-canvas .node-crd .node-badge {
+  color: #7e22ce;
+}
+[data-theme='dark'] .arch-canvas .node-crd .node-badge {
+  color: #e9d5ff;
 }
 
 .arch-canvas .node-title {
@@ -1337,18 +1403,41 @@ p {
   text-overflow: ellipsis;
 }
 
-.arch-canvas .node-service .node-title {
+.arch-canvas .node-deployment .node-title,
+.arch-canvas .node-statefulset .node-title,
+.arch-canvas .node-pod .node-title {
   color: var(--accent-strong, #15803d);
 }
-[data-theme='dark'] .arch-canvas .node-service .node-title {
+[data-theme='dark'] .arch-canvas .node-deployment .node-title,
+[data-theme='dark'] .arch-canvas .node-statefulset .node-title,
+[data-theme='dark'] .arch-canvas .node-pod .node-title {
   color: var(--accent);
 }
 
-.arch-canvas .node-data .node-title {
+.arch-canvas .node-service .node-title {
+  color: #0369a1;
+}
+[data-theme='dark'] .arch-canvas .node-service .node-title {
+  color: #7dd3fc;
+}
+
+.arch-canvas .node-config .node-title {
   color: #92400e;
 }
-[data-theme='dark'] .arch-canvas .node-data .node-title {
+[data-theme='dark'] .arch-canvas .node-config .node-title {
   color: #fde68a;
+}
+
+.arch-canvas .node-crd .node-title {
+  color: #7e22ce;
+}
+[data-theme='dark'] .arch-canvas .node-crd .node-title {
+  color: #e9d5ff;
+}
+
+.arch-canvas .node-boundary .node-label {
+  justify-content: flex-start;
+  align-items: flex-start;
 }
 
 .arch-canvas .node-boundary .node-title {
@@ -1356,6 +1445,72 @@ p {
   font-weight: 560;
   color: var(--muted);
   letter-spacing: 0.04em;
+}
+
+/* --- chips & replica pods ---------------------------------------------- */
+.arch-canvas .node-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 7px;
+}
+
+.arch-canvas .node-chip {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 540;
+  color: var(--text-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1px 7px;
+  background: var(--bg-soft, #ffffff);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.arch-canvas .node-chip--sidecar {
+  color: var(--accent-strong, #15803d);
+  border-color: var(--accent);
+}
+[data-theme='dark'] .arch-canvas .node-chip--sidecar {
+  color: var(--accent);
+  background: #062018;
+}
+
+.arch-canvas .node-chip--port {
+  color: #0369a1;
+  border-color: #7dd3fc;
+}
+[data-theme='dark'] .arch-canvas .node-chip--port {
+  color: #7dd3fc;
+  background: #071a26;
+}
+
+.arch-canvas .node-pods {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.arch-canvas .pod-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent-strong, #15803d);
+  background: var(--arch-service-fill, #ecfdf5);
+  flex: none;
+}
+[data-theme='dark'] .arch-canvas .pod-dot {
+  border-color: var(--accent);
+  background: #064e3b;
+}
+
+.arch-canvas .pod-count {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-left: 2px;
 }
 
 /* --- edges ------------------------------------------------------------- */

@@ -58,12 +58,14 @@ export function buildSearchIndex(
 
     const architectureText = diagram
       ? [
-          ...diagram.nodes.flatMap((node) =>
-            node.sub ? [node.label, node.sub] : [node.label],
-          ),
-          ...diagram.edges.flatMap((edge) =>
-            edge.label ? [edge.label] : [],
-          ),
+          ...diagram.nodes.flatMap((node) => [
+            node.label,
+            ...(node.badge ? [node.badge] : []),
+            ...(node.sub ? [node.sub] : []),
+            ...(node.containers ?? []).map((c) => c.name),
+            ...(node.ports ?? []),
+          ]),
+          ...diagram.edges.flatMap((edge) => [edge.label]),
         ].join(' · ')
       : '';
 

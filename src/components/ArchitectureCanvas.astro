@@ -1,19 +1,21 @@
 ---
 /**
- * Miro-style architecture canvas.
+ * Kubernetes-style architecture canvas.
  *
  * Renders a directed diagram with:
  *   - dotted grid backdrop (whiteboard feel)
- *   - color-coded cards with soft drop-shadow; data nodes get a slight
- *     rotation for the "sticky-note" feel
- *   - smooth bezier connectors with arrowheads and floating labels
+ *   - k8s resource shapes: workload cards (Deployment / StatefulSet / Pod)
+ *     with replica pod dots and container chips, Service hexagons with port
+ *     chips, ConfigMap documents with a folded corner, CRD cards, dashed
+ *     namespace / cluster / kernel boundaries
+ *   - smooth bezier connectors with arrowheads and floating protocol chips
  *   - theme-aware tinting via CSS custom properties
  *
  * Edge routing: each path leaves the source card at the point on its border
  * closest to the target, arrives at the corresponding point on the target's
  * border, and follows an S-curve so parallel edges stay visually distinct.
  */
-import type { ArchDiagram, ArchNode } from '../data/architectures';
+import type { ArchDiagram, ArchNode, NodeKind } from '../data/architectures';
 
 interface Props {
   diagram: ArchDiagram;
@@ -22,6 +24,19 @@ interface Props {
 const { diagram } = Astro.props;
 
 const [vbX, vbY, vbW, vbH] = diagram.viewBox;
+
+/** Default header badge per kind; `undefined` kinds render without one. */
+const DEFAULT_BADGE: Record<NodeKind, string | undefined> = {
+  deployment: 'Deployment',
+  statefulset: 'StatefulSet',
+  pod: 'Pod',
+  service: 'Service',
+  config: 'ConfigMap',
+  crd: 'Custom Resource',
+  user: undefined,
+  process: undefined,
+  boundary: undefined,
+};
 
 function findNode(id: string): ArchNode {
   const n = diagram.nodes.find((n) => n.id === id);
@@ -85,22 +100,48 @@ function edgePath(from: ArchNode, to: ArchNode): {
   };
 }
 
+/** Hexagon outline for Service nodes (points left and right). */
+function hexPath(n: ArchNode): string {
+  const k = n.h * 0.24;
+  return [
+    `M${n.x},${n.y}`,
+    `L${n.x + n.w - k},${n.y}`,
+    `L${n.x + n.w},${n.y + n.h / 2}`,
+    `L${n.x + n.w - k},${n.y + n.h}`,
+    `L${n.x},${n.y + n.h}`,
+    `L${n.x + k},${n.y + n.h / 2}`,
+    'Z',
+  ].join(' ');
+}
+
+/** Document outline for ConfigMap nodes, with a folded top-right corner. */
+const FOLD = 18;
+
+function docPath(n: ArchNode): string {
+  return [
+    `M${n.x},${n.y}`,
+    `L${n.x + n.w - FOLD},${n.y}`,
+    `L${n.x + n.w},${n.y + FOLD}`,
+    `L${n.x + n.w},${n.y + n.h}`,
+    `L${n.x},${n.y + n.h}`,
+    'Z',
+  ].join(' ');
+}
+
+function docFoldPath(n: ArchNode): string {
+  return `M${n.x + n.w - FOLD},${n.y} L${n.x + n.w - FOLD},${n.y + FOLD} L${n.x + n.w},${n.y + FOLD}`;
+}
+
 /** Kind → CSS class that drives fill + stroke via theme variables. */
-function kindClass(kind: ArchNode['kind']): string {
-  switch (kind) {
-    case 'service':
-      return 'node-service';
-    case 'user':
-      return 'node-user';
-    case 'infra':
-      return 'node-infra';
-    case 'process':
-      return 'node-process';
-    case 'data':
-      return 'node-data';
-    case 'boundary':
-      return 'node-boundary';
-  }
+function kindClass(kind: NodeKind): string {
+  return `node-${kind}`;
+}
+
+/** Horizontal inset of the label area, wider for shapes with angled edges. */
+function labelInset(n: ArchNode): number {
+  if (n.kind === 'service') return 42;
+  if (n.kind === 'config') return 26;
+  return 18;
 }
 ---
 
@@ -179,44 +220,74 @@ function kindClass(kind: ArchNode['kind']): string {
         return (
           <g class={`edge edge--${style}`}>
             <path d={d} fill="none" marker-end={`url(#arch-arrow-${style})`} />
-            {edge.label && (
-              <foreignObject
-                x={label.x - 72}
-                y={label.y - 14}
-                width={144}
-                height={28}
-                class="edge-label-fo"
-              >
-                <span class="edge-label">{edge.label}</span>
-              </foreignObject>
-            )}
+            <foreignObject
+              x={label.x - 130}
+              y={label.y - 14}
+              width={260}
+              height={28}
+              class="edge-label-fo"
+            >
+              <span class="edge-label">{edge.label}</span>
+            </foreignObject>
           </g>
         );
       })
     }
   </g>
 
-  <!-- cards -->
+  <!-- resource cards -->
   <g class="arch-nodes">
     {
       diagram.nodes.map((n) => {
-        const r = n.rotate ?? 0;
         const cls = kindClass(n.kind);
+        const badge = n.badge ?? DEFAULT_BADGE[n.kind];
+        const inset = labelInset(n);
         return (
-          <g
-            transform={`translate(${n.x + n.w / 2} ${n.y + n.h / 2}) rotate(${r})`}
-            class={`node ${cls}`}
-          >
-            <rect x={-n.w / 2} y={-n.h / 2} width={n.w} height={n.h} rx={14} />
+          <g transform={`translate(${n.x} ${n.y})`} class={`node ${cls}`}>
+            {n.kind === 'service' ? (
+              <path class="shape" d={hexPath(n)} />
+            ) : n.kind === 'config' ? (
+              <>
+                <path class="shape" d={docPath(n)} />
+                <path class="shape-fold" d={docFoldPath(n)} />
+              </>
+            ) : (
+              <rect class="shape" x={0} y={0} width={n.w} height={n.h} rx={14} />
+            )}
             <foreignObject
-              x={-n.w / 2 + 18}
-              y={-n.h / 2 + 14}
-              width={n.w - 36}
-              height={n.h - 28}
+              x={inset}
+              y={12}
+              width={n.w - inset * 2}
+              height={n.h - 24}
             >
               <div class="node-label">
+                {badge && <span class="node-badge">{badge}</span>}
                 <span class="node-title">{n.label}</span>
                 {n.sub && <span class="node-sub">{n.sub}</span>}
+                {n.containers && (
+                  <span class="node-chips">
+                    {n.containers.map((c) => (
+                      <span class={`node-chip${c.sidecar ? ' node-chip--sidecar' : ''}`}>
+                        {c.name}
+                      </span>
+                    ))}
+                  </span>
+                )}
+                {n.ports && (
+                  <span class="node-chips">
+                    {n.ports.map((p) => (
+                      <span class="node-chip node-chip--port">{p}</span>
+                    ))}
+                  </span>
+                )}
+                {n.replicas != null && n.replicas > 0 && (
+                  <span class="node-pods">
+                    {Array.from({ length: n.replicas }, () => (
+                      <i class="pod-dot" />
+                    ))}
+                    <span class="pod-count">×{n.replicas}</span>
+                  </span>
+                )}
               </div>
             </foreignObject>
           </g>

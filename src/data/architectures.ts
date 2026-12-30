@@ -5,40 +5,60 @@
  * Coordinates are in the diagram's own SVG coordinate space — the canvas
  * scales them responsively to fit the container.
  *
- * Kinds drive color + styling:
- *   service   — primary accent (Lightrail sidecar, canvy run)
- *   user      — neutral "outside" actor (Agent, User)
- *   infra     — muted infrastructure (Vault, OTLP, Cache)
- *   process   — cool tint (the script running inside the sandbox)
- *   data      — amber "sticky-note" tint (YAML, Policy)
- *   boundary  — dashed outline, no fill (Kernel / network / zone)
+ * Nodes are drawn as Kubernetes resources:
+ *   deployment / statefulset / pod — workload cards with replica pod dots
+ *   service                          — hexagon with port chips
+ *   config                           — ConfigMap document (folded corner)
+ *   crd                              — custom resource card
+ *   user                             — actor outside the cluster
+ *   process                          — plain process / binary (non-k8s)
+ *   boundary                         — dashed group (namespace, cluster, kernel)
+ *
+ * Every edge carries a protocol label (HTTPS, RESP, OTLP/gRPC, K8s API, …).
  */
 
 export type NodeKind =
+  | 'deployment'
+  | 'statefulset'
+  | 'pod'
   | 'service'
+  | 'config'
+  | 'crd'
   | 'user'
-  | 'infra'
   | 'process'
-  | 'data'
   | 'boundary';
+
+export interface ArchContainer {
+  name: string;
+  /** Highlight as the product's sidecar container. */
+  sidecar?: boolean;
+}
 
 export interface ArchNode {
   id: string;
+  kind: NodeKind;
   label: string;
   sub?: string;
-  kind: NodeKind;
+  /** Overrides the default kind badge (e.g. 'YAML' for a local policy file). */
+  badge?: string;
+  /** Replica pod dots for workload kinds. */
+  replicas?: number;
+  /** Container chips for pod cards. */
+  containers?: ArchContainer[];
+  /** Port chips for services, e.g. [':8080']. */
+  ports?: string[];
   x: number;
   y: number;
   w: number;
   h: number;
-  /** Tiny rotation in degrees for the Miro sticky-note feel (|r| ≤ 2.5°). */
-  rotate?: number;
 }
 
 export interface ArchEdge {
   from: string;
   to: string;
-  label?: string;
+  /** Protocol / mechanism carried by this arrow, shown as a mono chip. */
+  label: string;
+  /** solid = data plane, dashed = control plane, dotted = telemetry. */
   style?: 'solid' | 'dashed' | 'dotted';
 }
 
@@ -51,289 +71,325 @@ export interface ArchDiagram {
 /* -------------------------------- Lightrail ------------------------------- */
 
 export const lightrail: ArchDiagram = {
-  viewBox: [0, 0, 1200, 760],
+  viewBox: [0, 0, 1380, 780],
   nodes: [
     {
-      id: 'agent',
-      label: 'AI Agent',
-      sub: 'writes its own requests',
-      kind: 'user',
-      x: 60,
-      y: 60,
-      w: 200,
-      h: 76,
+      id: 'ns',
+      kind: 'boundary',
+      label: 'namespace: ai-agents',
+      x: 40,
+      y: 120,
+      w: 900,
+      h: 620,
     },
     {
-      id: 'sidecar',
-      label: 'Lightrail Sidecar',
-      sub: 'same netns · transparent TCP capture',
-      kind: 'service',
-      x: 430,
-      y: 260,
+      id: 'agent',
+      kind: 'deployment',
+      label: 'Agent',
+      sub: 'any framework · no SDK',
+      replicas: 2,
+      x: 400,
+      y: 170,
       w: 260,
-      h: 96,
+      h: 128,
+    },
+    {
+      id: 'agentPod',
+      kind: 'pod',
+      label: 'agent-7d9f',
+      sub: 'shared netns · transparent capture',
+      containers: [
+        { name: 'agent' },
+        { name: 'lightrail', sidecar: true },
+      ],
+      x: 400,
+      y: 380,
+      w: 260,
+      h: 150,
     },
     {
       id: 'policy',
-      label: 'Policy YAML',
-      sub: 'hosts · secrets · schemas · masking',
-      kind: 'data',
-      x: 60,
-      y: 280,
+      kind: 'config',
+      label: 'lightrail-policy',
+      sub: 'hosts · schemas · masking',
+      x: 90,
+      y: 190,
       w: 220,
-      h: 80,
-      rotate: -1.8,
+      h: 100,
     },
     {
       id: 'vault',
-      label: 'Secret Vault',
-      sub: 'vault://… · resolved at request time',
-      kind: 'infra',
-      x: 430,
-      y: 60,
+      kind: 'statefulset',
+      label: 'vault',
+      sub: 'secrets · request-time',
+      replicas: 1,
+      x: 90,
+      y: 400,
       w: 220,
-      h: 80,
+      h: 110,
     },
     {
-      id: 'cache',
-      label: 'Response Cache',
-      sub: 'in-process · Redis · on-disk',
-      kind: 'infra',
-      x: 800,
-      y: 60,
-      w: 220,
-      h: 80,
+      id: 'redis',
+      kind: 'statefulset',
+      label: 'redis',
+      sub: 'cache · inmem/redis/pebble',
+      replicas: 1,
+      x: 690,
+      y: 190,
+      w: 210,
+      h: 110,
     },
     {
-      id: 'otlp',
-      label: 'OTLP Collector',
-      sub: 'traces · metrics · error codes',
-      kind: 'infra',
-      x: 800,
-      y: 280,
-      w: 220,
-      h: 80,
+      id: 'otel',
+      kind: 'deployment',
+      label: 'otel-collector',
+      sub: 'traces · metrics',
+      replicas: 1,
+      x: 690,
+      y: 560,
+      w: 210,
+      h: 110,
     },
     {
       id: 'external',
-      label: 'External Service',
-      sub: 'api.openai.com · db · …',
       kind: 'user',
-      x: 800,
-      y: 500,
-      w: 240,
-      h: 76,
+      label: 'External APIs',
+      sub: 'api.openai.com · MCP · SaaS',
+      x: 1010,
+      y: 330,
+      w: 300,
+      h: 100,
     },
   ],
   edges: [
-    { from: 'agent', to: 'sidecar', label: 'writes request' },
-    { from: 'policy', to: 'sidecar', label: 'rules', style: 'dashed' },
-    { from: 'vault', to: 'sidecar', label: 'broker secrets', style: 'dashed' },
-    { from: 'cache', to: 'sidecar', label: 'cache hit / miss', style: 'dashed' },
-    { from: 'sidecar', to: 'otlp', label: 'traces', style: 'dotted' },
-    { from: 'sidecar', to: 'external', label: 'allow · deny' },
+    { from: 'agent', to: 'agentPod', label: 'K8s API · schedule', style: 'dashed' },
+    { from: 'policy', to: 'agentPod', label: 'volume · /etc/lightrail', style: 'dashed' },
+    { from: 'agentPod', to: 'vault', label: 'HTTPS · vault://' },
+    { from: 'agentPod', to: 'redis', label: 'RESP · :6379' },
+    { from: 'agentPod', to: 'external', label: 'HTTPS · HTTP/1.1 · allow/deny' },
+    { from: 'agentPod', to: 'otel', label: 'OTLP/gRPC · :4317', style: 'dotted' },
   ],
 };
 
 /* ---------------------------------- Canvy --------------------------------- */
 
 export const canvy: ArchDiagram = {
-  viewBox: [0, 0, 1200, 720],
+  viewBox: [0, 0, 1380, 780],
   nodes: [
-    // ---- Local mode (left) ----
+    // ---- local mode (left, no cluster) ----
     {
       id: 'localUser',
+      kind: 'user',
       label: 'Local Developer',
       sub: 'adhoc scripts',
-      kind: 'user',
-      x: 80,
-      y: 40,
+      x: 50,
+      y: 70,
       w: 200,
-      h: 72,
+      h: 80,
     },
     {
       id: 'cli',
+      kind: 'process',
       label: 'canvy CLI',
+      badge: 'CLI',
       sub: 'run · validate · build',
-      kind: 'service',
-      x: 80,
-      y: 170,
-      w: 200,
-      h: 90,
+      x: 70,
+      y: 200,
+      w: 210,
+      h: 100,
     },
     {
       id: 'localPolicy',
-      label: 'YAML Policy',
-      sub: 'FS · network · limits',
-      kind: 'data',
-      x: 80,
-      y: 320,
-      w: 200,
-      h: 76,
-      rotate: -1.5,
+      kind: 'config',
+      label: 'sandbox.yaml',
+      badge: 'YAML',
+      sub: 'fs · network · limits',
+      x: 330,
+      y: 200,
+      w: 210,
+      h: 100,
     },
-    // ---- Kubernetes mode (right) ----
+    // ---- kubernetes mode (right) ----
+    {
+      id: 'cluster',
+      kind: 'boundary',
+      label: 'kubernetes cluster',
+      x: 560,
+      y: 60,
+      w: 800,
+      h: 420,
+    },
     {
       id: 'platformUser',
-      label: 'Platform Engineer',
-      sub: 'kubectl apply -f',
       kind: 'user',
+      label: 'Platform Engineer',
+      sub: 'gitops · kubectl',
+      x: 600,
+      y: 110,
+      w: 210,
+      h: 80,
+    },
+    {
+      id: 'sandboxCrd',
+      kind: 'crd',
+      label: 'Sandbox',
+      sub: 'apiVersion: canvy.dev/v1',
       x: 880,
-      y: 40,
-      w: 220,
-      h: 72,
+      y: 110,
+      w: 230,
+      h: 100,
     },
     {
       id: 'operator',
-      label: 'Canvy Operator',
-      sub: 'reconciles Sandbox CRDs',
-      kind: 'service',
-      x: 860,
-      y: 170,
-      w: 240,
-      h: 90,
+      kind: 'deployment',
+      label: 'canvy-operator',
+      sub: 'watch · reconcile',
+      replicas: 1,
+      x: 600,
+      y: 250,
+      w: 250,
+      h: 120,
     },
-    {
-      id: 'crd',
-      label: 'Sandbox CRD',
-      sub: 'apiVersion: canvy.dev/v1',
-      kind: 'data',
-      x: 880,
-      y: 320,
-      w: 200,
-      h: 76,
-      rotate: 1.8,
-    },
-    // ---- Shared isolation primitives ----
+    // ---- shared isolation primitives ----
     {
       id: 'kernel',
-      label: 'Linux Kernel',
-      sub: 'namespaces · cgroups v2 · landlock',
       kind: 'boundary',
-      x: 200,
-      y: 450,
-      w: 800,
-      h: 110,
+      label: 'linux kernel',
+      x: 50,
+      y: 540,
+      w: 1310,
+      h: 200,
     },
     {
-      id: 'process',
-      label: 'Isolated Process',
-      sub: 'one-shot · ephemeral · sub-second startup',
+      id: 'isolated',
       kind: 'process',
-      x: 400,
-      y: 600,
-      w: 400,
-      h: 72,
+      label: 'isolated process',
+      sub: 'local · one-shot',
+      x: 120,
+      y: 610,
+      w: 250,
+      h: 96,
+    },
+    {
+      id: 'sandboxContainer',
+      kind: 'process',
+      label: 'sandbox container',
+      sub: 'in-cluster · one-shot',
+      x: 700,
+      y: 610,
+      w: 270,
+      h: 96,
     },
   ],
   edges: [
-    { from: 'localUser', to: 'cli', label: 'invokes' },
-    { from: 'localPolicy', to: 'cli', label: 'policy', style: 'dashed' },
-    { from: 'platformUser', to: 'operator', label: 'applies CRD' },
-    { from: 'crd', to: 'operator', label: 'spec', style: 'dashed' },
-    { from: 'cli', to: 'kernel', label: 'configure isolation' },
-    { from: 'operator', to: 'kernel', label: 'Pod sandbox', style: 'dashed' },
-    { from: 'kernel', to: 'process', label: 'restricts' },
+    { from: 'localUser', to: 'cli', label: 'exec · stdin/stdout' },
+    { from: 'localPolicy', to: 'cli', label: 'YAML · parse', style: 'dashed' },
+    { from: 'cli', to: 'isolated', label: 'spawn · subprocess' },
+    { from: 'platformUser', to: 'sandboxCrd', label: 'K8s API · kubectl apply', style: 'dashed' },
+    { from: 'sandboxCrd', to: 'operator', label: 'watch · K8s API', style: 'dashed' },
+    { from: 'operator', to: 'sandboxContainer', label: 'create Pod · K8s API', style: 'dashed' },
+    { from: 'sandboxCrd', to: 'sandboxContainer', label: 'spec · image + limits', style: 'dashed' },
   ],
 };
 
 /* ---------------------------------- Gatex --------------------------------- */
 
 export const gatex: ArchDiagram = {
-  viewBox: [0, 0, 1200, 760],
+  viewBox: [0, 0, 1380, 800],
   nodes: [
     {
       id: 'clients',
-      label: 'LLM Clients',
-      sub: 'agents · apps · users',
       kind: 'user',
-      x: 60,
-      y: 40,
-      w: 220,
-      h: 76,
+      label: 'LLM Clients',
+      sub: 'agents · apps · batch',
+      x: 40,
+      y: 120,
+      w: 210,
+      h: 90,
     },
     {
-      id: 'gateway',
-      label: 'Gatex',
-      sub: 'KV routing · limits · queue · batch',
-      kind: 'service',
-      x: 440,
-      y: 180,
-      w: 280,
-      h: 96,
-    },
-    {
-      id: 'kv',
-      label: 'KV Cache State',
-      sub: 'per-instance utilization',
-      kind: 'data',
-      x: 860,
-      y: 40,
-      w: 220,
-      h: 76,
-      rotate: -1.5,
-    },
-    {
-      id: 'budget',
-      label: 'Budget / Quota',
-      sub: 'tokens per tenant per day',
-      kind: 'data',
-      x: 860,
-      y: 160,
-      w: 220,
-      h: 76,
-      rotate: 1.8,
-    },
-    {
-      id: 'otlp',
-      label: 'OTLP / Metrics',
-      sub: 'TTFT · cache hit · queue depth',
-      kind: 'infra',
-      x: 860,
-      y: 280,
-      w: 220,
-      h: 76,
-    },
-    // vLLM workers spread across the bottom
-    {
-      id: 'vllm1',
-      label: 'vLLM #1',
-      sub: 'GPU · serving model',
-      kind: 'process',
-      x: 80,
-      y: 470,
-      w: 240,
-      h: 80,
-    },
-    {
-      id: 'vllm2',
-      label: 'vLLM #2',
-      sub: 'GPU · serving model',
-      kind: 'process',
-      x: 400,
-      y: 470,
-      w: 240,
-      h: 80,
-    },
-    {
-      id: 'vllmN',
-      label: 'vLLM #N …',
-      sub: 'scale horizontally',
+      id: 'cluster',
       kind: 'boundary',
-      x: 720,
-      y: 470,
-      w: 240,
-      h: 80,
+      label: 'kubernetes cluster',
+      x: 300,
+      y: 50,
+      w: 1050,
+      h: 700,
+    },
+    {
+      id: 'gatexSvc',
+      kind: 'service',
+      label: 'gatex',
+      sub: 'LoadBalancer · TLS',
+      ports: [':8080'],
+      x: 360,
+      y: 120,
+      w: 230,
+      h: 120,
+    },
+    {
+      id: 'gatex',
+      kind: 'deployment',
+      label: 'gatex',
+      sub: 'KV routing · limits · queue',
+      replicas: 3,
+      x: 360,
+      y: 300,
+      w: 230,
+      h: 130,
+    },
+    {
+      id: 'vllmSvc',
+      kind: 'service',
+      label: 'vllm',
+      sub: 'ClusterIP',
+      ports: [':8000'],
+      x: 900,
+      y: 120,
+      w: 210,
+      h: 120,
+    },
+    {
+      id: 'vllm',
+      kind: 'statefulset',
+      label: 'vLLM workers',
+      sub: 'GPU · OpenAI-compatible',
+      replicas: 3,
+      x: 890,
+      y: 300,
+      w: 230,
+      h: 130,
+    },
+    {
+      id: 'quota',
+      kind: 'config',
+      label: 'tenant quotas',
+      sub: 'tokens per tenant per day',
+      x: 620,
+      y: 520,
+      w: 220,
+      h: 100,
+    },
+    {
+      id: 'otel',
+      kind: 'deployment',
+      label: 'otel-collector',
+      sub: 'TTFT · hit rate · queue',
+      replicas: 1,
+      x: 900,
+      y: 520,
+      w: 220,
+      h: 110,
     },
   ],
   edges: [
-    { from: 'clients', to: 'gateway', label: 'requests' },
-    { from: 'kv', to: 'gateway', label: 'cache state', style: 'dashed' },
-    { from: 'budget', to: 'gateway', label: 'quota', style: 'dashed' },
-    { from: 'gateway', to: 'otlp', label: 'metrics', style: 'dotted' },
-    { from: 'gateway', to: 'vllm1', label: 'dispatch' },
-    { from: 'gateway', to: 'vllm2', label: 'dispatch' },
-    { from: 'gateway', to: 'vllmN', label: 'dispatch' },
+    { from: 'clients', to: 'gatexSvc', label: 'HTTPS · OpenAI API' },
+    { from: 'gatexSvc', to: 'gatex', label: 'ClusterIP · :8080', style: 'dashed' },
+    { from: 'gatex', to: 'vllmSvc', label: 'HTTP/1.1 · /v1/chat' },
+    { from: 'vllmSvc', to: 'vllm', label: 'ClusterIP · :8000', style: 'dashed' },
+    { from: 'quota', to: 'gatex', label: 'projected volume', style: 'dashed' },
+    { from: 'gatex', to: 'otel', label: 'OTLP/gRPC · :4317', style: 'dotted' },
+    { from: 'vllm', to: 'otel', label: 'OTLP/gRPC · metrics', style: 'dotted' },
   ],
 };
 
