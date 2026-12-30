@@ -2,7 +2,7 @@
 import ProductIcon from '../ProductIcon.astro';
 import ArchitectureCanvas from '../ArchitectureCanvas.astro';
 import LightrailCompat from '../LightrailCompat.astro';
-import LightrailTrain from '../LightrailTrain.astro';
+import LightrailScene from '../LightrailScene.astro';
 import { getDiagram } from '../../data/architectures';
 import { getDict, localePath, type Locale } from '../../i18n';
 import type { Dict } from '../../i18n/en';
@@ -171,7 +171,7 @@ const featureIcons = [
       </a>
     </div>
 
-    {product.slug === 'lightrail' && <LightrailTrain locale={locale} />}
+    {product.slug === 'lightrail' && <LightrailScene locale={locale} />}
   </div>
 </section>
 

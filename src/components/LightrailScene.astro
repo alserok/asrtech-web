@@ -1,0 +1,44 @@
+---
+/**
+ * Interactive 3D key visual for the Lightrail product page: an abstract
+ * "governed boundary" — a gimbal of steel and neon rings around a glowing
+ * core with streams of request particles orbiting through it (green flows,
+ * red is denied). three.js loads lazily via dynamic import; without WebGL
+ * the panel removes itself, and with prefers-reduced-motion it renders a
+ * single static frame.
+ */
+import { getDict, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const scene = getDict(locale).lightrail.scene;
+---
+
+<div class="scene-stage">
+  <canvas
+    id="lightrail-scene-canvas"
+    role="img"
+    aria-label={scene.label}
+  ></canvas>
+  <p class="scene-hint">{scene.hint}</p>
+</div>
+
+<script>
+  const canvas = document.getElementById(
+    'lightrail-scene-canvas',
+  ) as HTMLCanvasElement | null;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (canvas) {
+    import('../scripts/lightrail-scene')
+      .then(({ initLightrailScene }) => initLightrailScene(canvas, reduced))
+      .catch((err) => {
+        // No WebGL — drop the panel instead of showing a blank box.
+        console.warn('lightrail 3D scene disabled:', err);
+        canvas.closest('.scene-stage')?.remove();
+      });
+  }
+</script>

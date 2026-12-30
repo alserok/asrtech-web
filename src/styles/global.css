@@ -1631,30 +1631,30 @@ p {
   background: #141615;
 }
 
-/* ----------------------------- 3D train scene ----------------------------- */
-.train-scene {
+/* ----------------------------- 3D scene stage ------------------------------ */
+.scene-stage {
   position: relative;
   margin-top: 38px;
   border: 1px solid var(--border);
   border-radius: 18px;
-  background: var(--bg-soft);
+  background: #0b100d;
   box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 
-.train-scene canvas {
+.scene-stage canvas {
   display: block;
   width: 100%;
-  height: clamp(260px, 36vw, 420px);
+  height: clamp(280px, 38vw, 440px);
   touch-action: none;
   cursor: grab;
 }
 
-.train-scene canvas:active {
+.scene-stage canvas:active {
   cursor: grabbing;
 }
 
-.train-hint {
+.scene-hint {
   position: absolute;
   right: 14px;
   bottom: 10px;
@@ -1662,7 +1662,7 @@ p {
   font-family: var(--font-mono);
   font-size: 10.5px;
   letter-spacing: 0.05em;
-  color: var(--muted);
+  color: rgba(226, 238, 232, 0.55);
   pointer-events: none;
   user-select: none;
 }

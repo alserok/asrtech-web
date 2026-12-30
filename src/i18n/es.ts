@@ -169,9 +169,9 @@ export const es: Dict = {
         },
       },
     },
-    train: {
+    scene: {
       label:
-        'Escena 3D interactiva: un tren ligero transporta el tráfico de los agentes por la puerta de Lightrail — los paquetes verdes pasan, los rojos se rechazan.',
+        'Escena 3D interactiva: flujos de tráfico de agentes atraviesan la frontera gobernada — el verde pasa, el rojo se rechaza.',
       hint: 'arrastra para orbitar · rueda para zoom',
     },
     steps: {
