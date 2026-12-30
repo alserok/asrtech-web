@@ -3,9 +3,10 @@
  *
  * An abstract "governed boundary": a gimbal of steel and neon-green rings
  * around a glowing core, with streams of request particles orbiting through
- * it — green ones flow, red ones are denied. Rendered like a product shot:
- * dark reflective stage, image-based lighting (RoomEnvironment), ACES tone
- * mapping and a bloom pass for the emissive glow.
+ * it — green ones flow, red ones are denied. The sculpture floats in deep
+ * space with an enclosing star sphere (a different treatment from the home
+ * page's flat parallax starfield). Rendered like a product shot: image-based
+ * lighting (RoomEnvironment), ACES tone mapping and a restrained bloom pass.
  *
  * Lives in its own module so three.js is loaded lazily via dynamic import
  * and never blocks the initial page paint. The accent color follows the
@@ -55,7 +56,7 @@ export function initLightrailScene(
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 0.95;
 
   /* ---- image-based lighting for premium PBR materials ------------------- */
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -64,9 +65,8 @@ export function initLightrailScene(
 
   const scene = new THREE.Scene();
   scene.environment = environment;
-  const STAGE = 0x0b100d;
+  const STAGE = 0x060a0c;
   scene.background = new THREE.Color(STAGE);
-  scene.fog = new THREE.Fog(STAGE, 10, 30);
 
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
 
@@ -83,22 +83,22 @@ export function initLightrailScene(
     color: 0xd7dcda,
     metalness: 1,
     roughness: 0.28,
-    envMapIntensity: 1.25,
+    envMapIntensity: 0.9,
   });
   const steelMatDark = new THREE.MeshStandardMaterial({
     color: 0x9aa5a1,
     metalness: 1,
     roughness: 0.35,
-    envMapIntensity: 1.1,
+    envMapIntensity: 0.8,
   });
   const neonMat = new THREE.MeshStandardMaterial({
     roughness: 0.3,
     metalness: 0.2,
-    emissiveIntensity: 2.2,
+    emissiveIntensity: 1.6,
   });
   const coreMat = new THREE.MeshStandardMaterial({
     roughness: 0.4,
-    emissiveIntensity: 2.6,
+    emissiveIntensity: 1.8,
   });
   const shellMat = new THREE.MeshPhysicalMaterial({
     color: 0xbcfff0,
@@ -108,34 +108,62 @@ export function initLightrailScene(
     metalness: 0.1,
     envMapIntensity: 1.6,
   });
-  const floorMat = new THREE.MeshStandardMaterial({
-    color: 0x131917,
-    metalness: 0.85,
-    roughness: 0.32,
-    envMapIntensity: 0.65,
-  });
-  const poolGlowMat = new THREE.MeshBasicMaterial({
+
+  /* ---- deep-space backdrop (a star sphere — unlike the home page's flat
+     parallax layers, these stars enclose the sculpture and drift with it) -- */
+  const glow = glowTexture();
+
+  const STAR_COUNT = 620;
+  const starPositions = new Float32Array(STAR_COUNT * 3);
+  const starColors = new Float32Array(STAR_COUNT * 3);
+  const starKinds = new Uint8Array(STAR_COUNT); // 1 = accent
+  for (let i = 0; i < STAR_COUNT; i++) {
+    // random point on a shell, radius biased outward
+    const r = 16 + Math.pow(Math.random(), 0.7) * 22;
+    const u = Math.random() * 2 - 1;
+    const a = Math.random() * Math.PI * 2;
+    const s = Math.sqrt(1 - u * u);
+    starPositions[i * 3] = Math.cos(a) * s * r;
+    starPositions[i * 3 + 1] = u * r;
+    starPositions[i * 3 + 2] = Math.sin(a) * s * r;
+    starKinds[i] = Math.random() < 0.12 ? 1 : 0;
+  }
+  const starGeometry = new THREE.BufferGeometry();
+  starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+  starGeometry.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+  const starMat = new THREE.PointsMaterial({
+    size: 0.16,
+    map: glow,
     transparent: true,
-    opacity: 0.5,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
+    vertexColors: true,
+    sizeAttenuation: true,
   });
+  const stars = new THREE.Points(starGeometry, starMat);
+  scene.add(stars);
 
-  /* ---- stage: reflective floor + glow pool -------------------------------- */
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 64), floorMat);
-  floor.rotation.x = -Math.PI / 2;
-  scene.add(floor);
-
-  const glow = glowTexture();
-  const pool = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 7.5), poolGlowMat);
-  pool.rotation.x = -Math.PI / 2;
-  pool.position.y = 0.012;
-  (pool.material as THREE.MeshBasicMaterial).map = glow;
-  scene.add(pool);
+  // faint distant nebulae
+  const nebulaMat = new THREE.SpriteMaterial({
+    map: glow,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.09,
+    blending: THREE.AdditiveBlending,
+  });
+  const nebulae = [
+    { position: new THREE.Vector3(-14, 6, -22), scale: 30 },
+    { position: new THREE.Vector3(16, -8, -26), scale: 36 },
+  ].map(({ position, scale }) => {
+    const sprite = new THREE.Sprite(nebulaMat.clone());
+    sprite.position.copy(position);
+    sprite.scale.setScalar(scale);
+    scene.add(sprite);
+    return sprite;
+  });
 
   /* ---- the boundary: gimbal rings + core ---------------------------------- */
   const sculpture = new THREE.Group();
-  sculpture.position.y = 1.85;
   scene.add(sculpture);
 
   const ringA = new THREE.Mesh(
@@ -212,23 +240,24 @@ export function initLightrailScene(
   orbits.push(makeOrbit(2.75, 55, 1.15, 0.35, 0.22, 0.065));
 
   /* ---- lights ---------------------------------------------------------------- */
-  const accentLight = new THREE.PointLight(0xffffff, 14, 12, 2);
-  accentLight.position.set(0, 1.85, 0);
+  const accentLight = new THREE.PointLight(0xffffff, 7, 12, 2);
+  accentLight.position.set(0, 0, 0);
   scene.add(accentLight);
-  const key = new THREE.DirectionalLight(0xffffff, 1.1);
+  const key = new THREE.DirectionalLight(0xffffff, 0.55);
   key.position.set(5, 7, 3);
   scene.add(key);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.22));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.14));
 
   /* ---- post-processing: bloom for the emissive glow --------------------------- */
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.85, 0.5, 0.6);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.5, 0.4, 0.75);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
   /* ---- theme application -------------------------------------------------------- */
   const cAccent = new THREE.Color();
+  const cStar = new THREE.Color(0xdfe9e4);
   const cDeny = new THREE.Color(0xef4444);
   function applyTheme() {
     const { accent } = readTheme();
@@ -237,8 +266,22 @@ export function initLightrailScene(
     neonMat.emissive.set(accent);
     coreMat.color.set(accent);
     coreMat.emissive.set(accent);
-    poolGlowMat.color.set(accent);
     accentLight.color.set(accent);
+    // stars: dim white field, a few accent-tinted
+    for (let i = 0; i < STAR_COUNT; i++) {
+      const c = starKinds[i] === 1 ? cAccent : cStar;
+      const b = starKinds[i] === 1 ? 0.75 : 0.4 + (i % 5) * 0.07;
+      starColors[i * 3] = c.r * b;
+      starColors[i * 3 + 1] = c.g * b;
+      starColors[i * 3 + 2] = c.b * b;
+    }
+    const starAttr = starGeometry.getAttribute('color');
+    if (starAttr instanceof THREE.BufferAttribute) starAttr.needsUpdate = true;
+    for (const sprite of nebulae) {
+      if (sprite.material instanceof THREE.SpriteMaterial) {
+        sprite.material.color.set(accent);
+      }
+    }
     for (const orbit of orbits) {
       const attr = orbit.geometry.getAttribute('color');
       for (let i = 0; i < orbit.colors.length / 3; i++) {
@@ -259,7 +302,7 @@ export function initLightrailScene(
   });
 
   /* ---- camera orbit (drag) + zoom (wheel) ---------------------------------------- */
-  const target = new THREE.Vector3(0, 1.6, 0);
+  const target = new THREE.Vector3(0, 0, 0);
   let yaw = 0.9;
   let pitch = 1.12;
   let dist = 8;
@@ -324,6 +367,7 @@ export function initLightrailScene(
     const pulse = 1 + Math.sin(t * 1.4) * 0.04;
     core.scale.setScalar(pulse);
     shell.scale.setScalar(1 + Math.sin(t * 1.4) * 0.02);
+    stars.rotation.y = t * 0.008;
     for (const orbit of orbits) {
       orbit.group.rotation.y += dt * orbit.speed;
     }
