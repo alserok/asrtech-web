@@ -99,36 +99,37 @@ function edgePath(from: ArchNode, to: ArchNode): {
   };
 }
 
-/** Hexagon outline for Service nodes (points left and right). */
+/** Hexagon outline for Service nodes (points left and right), local coords. */
 function hexPath(n: ArchNode): string {
   const k = n.h * 0.24;
+  const { w, h } = n;
   return [
-    `M${n.x},${n.y}`,
-    `L${n.x + n.w - k},${n.y}`,
-    `L${n.x + n.w},${n.y + n.h / 2}`,
-    `L${n.x + n.w - k},${n.y + n.h}`,
-    `L${n.x},${n.y + n.h}`,
-    `L${n.x + k},${n.y + n.h / 2}`,
+    'M0,0',
+    `L${w - k},0`,
+    `L${w},${h / 2}`,
+    `L${w - k},${h}`,
+    `L0,${h}`,
+    `L${k},${h / 2}`,
     'Z',
   ].join(' ');
 }
 
-/** Document outline for ConfigMap nodes, with a folded top-right corner. */
+/** Document outline for ConfigMap nodes with a folded corner, local coords. */
 const FOLD = 18;
 
 function docPath(n: ArchNode): string {
   return [
-    `M${n.x},${n.y}`,
-    `L${n.x + n.w - FOLD},${n.y}`,
-    `L${n.x + n.w},${n.y + FOLD}`,
-    `L${n.x + n.w},${n.y + n.h}`,
-    `L${n.x},${n.y + n.h}`,
+    'M0,0',
+    `L${n.w - FOLD},0`,
+    `L${n.w},${FOLD}`,
+    `L${n.w},${n.h}`,
+    `L0,${n.h}`,
     'Z',
   ].join(' ');
 }
 
 function docFoldPath(n: ArchNode): string {
-  return `M${n.x + n.w - FOLD},${n.y} L${n.x + n.w - FOLD},${n.y + FOLD} L${n.x + n.w},${n.y + FOLD}`;
+  return `M${n.w - FOLD},0 L${n.w - FOLD},${FOLD} L${n.w},${FOLD}`;
 }
 
 /** Kind → CSS class that drives fill + stroke via theme variables. */
