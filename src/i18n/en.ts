@@ -136,6 +136,37 @@ export const en = {
         text: 'Every decision is traced over OTLP with stable JSON error codes you can alert on. Request, cache and policy metrics export over OTLP or a Prometheus scrape.',
       },
     ],
+    compatibility: {
+      heading: 'Supported providers & frameworks',
+      intro:
+        'Lightrail works below your agent, not inside it — no SDK, plugin, or code change. Any HTTP/1.x framework or model API is governed transparently, and secrets can come from the backends you already run.',
+      columns: {
+        category: 'Category',
+        support: 'Support',
+      },
+      groups: {
+        secrets: {
+          title: 'Secret providers',
+          note: 'Resolved at request time and injected into a header, query param, or JSON body path.',
+        },
+        frameworks: {
+          title: 'Agent frameworks',
+          note: 'Framework-agnostic over HTTP/1.x: the agent talks to its dependencies as usual and Lightrail intercepts the egress.',
+        },
+        protocols: {
+          title: 'Model & tool protocols',
+          note: 'Hosts and TLS SNI can be allowlisted as-is. Body inspection, secret injection, and masking require mitm_hosts for that host.',
+        },
+        observability: {
+          title: 'Observability',
+          note: 'Traces export over OTLP, and request, cache, and policy metrics export over OTLP or a Prometheus scrape.',
+        },
+        cache: {
+          title: 'Response cache',
+          note: 'Opt-in per rule with cache_ttl; only GET/HEAD 2xx responses are stored, after masking.',
+        },
+      },
+    },
     steps: {
       policy: 'Write your first policy',
       validate: 'Validate it with the published image',

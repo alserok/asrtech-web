@@ -1,6 +1,7 @@
 import { getDict, localePath, type Locale } from '../i18n';
 import type { Dict } from '../i18n/en';
 import { getDiagram } from '../data/architectures';
+import { lightrailCompatibility } from '../data/lightrail';
 import { products, type ProductMeta } from '../data/products';
 
 export type SearchEntryType =
@@ -105,6 +106,25 @@ export function buildSearchIndex(
         text: architectureText,
         keywords: `${product.slug} architecture diagram`,
       },
+      ...(product.slug === 'lightrail'
+        ? [
+            {
+              id: 'providers',
+              title: dict.lightrail.compatibility.heading,
+              text: [
+                ...lightrailCompatibility.flatMap((group) =>
+                  group.items.map((item) =>
+                    item.code ? `${item.name} ${item.code}` : item.name,
+                  ),
+                ),
+                ...Object.values(dict.lightrail.compatibility.groups).map(
+                  (group) => group.note,
+                ),
+              ].join(' · '),
+              keywords: `${product.slug} providers frameworks integrations secrets vault aws gcp azure kubernetes langchain langgraph llamaindex crewai autogen openai anthropic ollama mcp otlp prometheus redis`,
+            },
+          ]
+        : []),
       {
         id: 'releases',
         title: dict.product.releases,

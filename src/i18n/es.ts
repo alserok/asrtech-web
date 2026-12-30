@@ -138,6 +138,37 @@ export const es: Dict = {
         text: 'Cada decisión se traza por OTLP con códigos de error JSON estables sobre los que se puede alertar. Las métricas de peticiones, caché y políticas se exportan por OTLP o mediante un scrape de Prometheus.',
       },
     ],
+    compatibility: {
+      heading: 'Proveedores y frameworks compatibles',
+      intro:
+        'Lightrail trabaja por debajo de tu agente, no dentro de él: no hay SDK, plugin ni cambio de código. Cualquier framework o API de modelo sobre HTTP/1.x queda gobernado de forma transparente, y los secretos pueden venir de los backends que ya usas.',
+      columns: {
+        category: 'Categoría',
+        support: 'Compatibilidad',
+      },
+      groups: {
+        secrets: {
+          title: 'Proveedores de secretos',
+          note: 'Se resuelven en el momento de la petición y se inyectan en una cabecera, un parámetro de consulta o una ruta del cuerpo JSON.',
+        },
+        frameworks: {
+          title: 'Frameworks de agentes',
+          note: 'Agnóstico al framework: el agente habla con sus dependencias como siempre y Lightrail intercepta el tráfico HTTP/1.x saliente.',
+        },
+        protocols: {
+          title: 'Protocolos de modelos y herramientas',
+          note: 'Los hosts y el SNI TLS se pueden autorizar tal cual. Inspeccionar cuerpos, inyectar secretos o enmascarar requiere añadir el host a mitm_hosts.',
+        },
+        observability: {
+          title: 'Observabilidad',
+          note: 'Las trazas se exportan por OTLP, y las métricas de peticiones, caché y políticas se exportan por OTLP o se exponen para un scrape de Prometheus.',
+        },
+        cache: {
+          title: 'Caché de respuestas',
+          note: 'Se activa por regla con cache_ttl; solo se guardan respuestas GET/HEAD 2xx, y siempre después de enmascararlas.',
+        },
+      },
+    },
     steps: {
       policy: 'Escribir tu primera política',
       validate: 'Validarla con la imagen publicada',

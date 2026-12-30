@@ -1,0 +1,57 @@
+---
+import { getDict, type Locale } from '../i18n';
+import { lightrailCompatibility } from '../data/lightrail';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const compat = getDict(locale).lightrail.compatibility;
+---
+
+<section class="section" id="providers" aria-labelledby="providers-heading">
+  <div class="container">
+    <h2 class="section-label" id="providers-heading">{compat.heading}</h2>
+    <p class="compat-intro">{compat.intro}</p>
+
+    <div class="compat-table-wrap">
+      <table class="compat-table">
+        <caption class="visually-hidden">{compat.heading}</caption>
+        <colgroup>
+          <col class="compat-col-category" />
+          <col />
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col">{compat.columns.category}</th>
+            <th scope="col">{compat.columns.support}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            lightrailCompatibility.map((group) => {
+              const copy = compat.groups[group.id];
+              return (
+                <tr>
+                  <th scope="row">{copy.title}</th>
+                  <td>
+                    <ul class="compat-list">
+                      {group.items.map((item) => (
+                        <li class="compat-item">
+                          <span>{item.name}</span>
+                          {item.code && <code>{item.code}</code>}
+                        </li>
+                      ))}
+                    </ul>
+                    <p class="compat-note">{copy.note}</p>
+                  </td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
