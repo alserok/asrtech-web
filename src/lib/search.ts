@@ -62,7 +62,7 @@ export function buildSearchIndex(
             node.label,
             ...(node.badge ? [node.badge] : []),
             ...(node.sub ? [node.sub] : []),
-            ...(node.containers ?? []).map((c) => c.name),
+            ...(node.pod?.containers ?? []).map((c) => c.name),
             ...(node.ports ?? []),
           ]),
           ...diagram.edges.flatMap((edge) => [edge.label]),

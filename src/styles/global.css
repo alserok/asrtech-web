@@ -1247,18 +1247,24 @@ p {
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.12));
 }
 
-/* workloads (Deployment / StatefulSet / Pod) — primary accent */
+/* workloads (Deployment / StatefulSet) — primary accent */
 .arch-canvas .node-deployment .shape,
-.arch-canvas .node-statefulset .shape,
-.arch-canvas .node-pod .shape {
+.arch-canvas .node-statefulset .shape {
   fill: var(--arch-service-fill, #ecfdf5);
   stroke: var(--accent);
   stroke-width: 1.8;
 }
 [data-theme='dark'] .arch-canvas .node-deployment .shape,
-[data-theme='dark'] .arch-canvas .node-statefulset .shape,
-[data-theme='dark'] .arch-canvas .node-pod .shape {
+[data-theme='dark'] .arch-canvas .node-statefulset .shape {
   fill: #064e3b;
+}
+
+/* optional components — same kind colors, dashed outline */
+.arch-canvas .node--optional .shape {
+  stroke-dasharray: 5 4;
+}
+.arch-canvas .node--optional {
+  opacity: 0.92;
 }
 
 /* service — cool blue hexagon */
@@ -1340,24 +1346,41 @@ p {
   line-height: 1.25;
 }
 
+.arch-canvas .node-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
 .arch-canvas .node-badge {
   font-family: var(--font-mono);
   font-size: 9.5px;
   font-weight: 640;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  margin-bottom: 3px;
   color: var(--muted);
 }
 
+.arch-canvas .node-tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 560;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px dashed var(--muted);
+  border-radius: 999px;
+  padding: 0 6px;
+  line-height: 1.5;
+}
+
 .arch-canvas .node-deployment .node-badge,
-.arch-canvas .node-statefulset .node-badge,
-.arch-canvas .node-pod .node-badge {
+.arch-canvas .node-statefulset .node-badge {
   color: var(--accent-strong, #15803d);
 }
 [data-theme='dark'] .arch-canvas .node-deployment .node-badge,
-[data-theme='dark'] .arch-canvas .node-statefulset .node-badge,
-[data-theme='dark'] .arch-canvas .node-pod .node-badge {
+[data-theme='dark'] .arch-canvas .node-statefulset .node-badge {
   color: var(--accent);
 }
 
@@ -1404,13 +1427,11 @@ p {
 }
 
 .arch-canvas .node-deployment .node-title,
-.arch-canvas .node-statefulset .node-title,
-.arch-canvas .node-pod .node-title {
+.arch-canvas .node-statefulset .node-title {
   color: var(--accent-strong, #15803d);
 }
 [data-theme='dark'] .arch-canvas .node-deployment .node-title,
-[data-theme='dark'] .arch-canvas .node-statefulset .node-title,
-[data-theme='dark'] .arch-canvas .node-pod .node-title {
+[data-theme='dark'] .arch-canvas .node-statefulset .node-title {
   color: var(--accent);
 }
 
@@ -1447,12 +1468,47 @@ p {
   letter-spacing: 0.04em;
 }
 
-/* --- chips & replica pods ---------------------------------------------- */
+/* --- chips, replica pods & pod template --------------------------------- */
 .arch-canvas .node-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   margin-top: 7px;
+}
+
+.arch-canvas .node-chips--ports {
+  margin-top: 6px;
+}
+
+/* pod template nested inside a workload card */
+.arch-canvas .pod-template {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 10px;
+  padding: 7px 9px;
+  border: 1.4px dashed var(--accent);
+  border-radius: 10px;
+  background: rgba(22, 163, 74, 0.06);
+}
+[data-theme='dark'] .arch-canvas .pod-template {
+  background: rgba(52, 211, 153, 0.08);
+}
+
+.arch-canvas .pod-template .node-chips {
+  margin-top: 0;
+}
+
+.arch-canvas .pod-template-head {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 640;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent-strong, #15803d);
+}
+[data-theme='dark'] .arch-canvas .pod-template-head {
+  color: var(--accent);
 }
 
 .arch-canvas .node-chip {

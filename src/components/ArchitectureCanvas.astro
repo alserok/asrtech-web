@@ -29,7 +29,6 @@ const [vbX, vbY, vbW, vbH] = diagram.viewBox;
 const DEFAULT_BADGE: Record<NodeKind, string | undefined> = {
   deployment: 'Deployment',
   statefulset: 'StatefulSet',
-  pod: 'Pod',
   service: 'Service',
   config: 'ConfigMap',
   crd: 'Custom Resource',
@@ -243,7 +242,10 @@ function labelInset(n: ArchNode): number {
         const badge = n.badge ?? DEFAULT_BADGE[n.kind];
         const inset = labelInset(n);
         return (
-          <g transform={`translate(${n.x} ${n.y})`} class={`node ${cls}`}>
+          <g
+            transform={`translate(${n.x} ${n.y})`}
+            class={`node ${cls}${n.optional ? ' node--optional' : ''}`}
+          >
             {n.kind === 'service' ? (
               <path class="shape" d={hexPath(n)} />
             ) : n.kind === 'config' ? (
@@ -261,20 +263,32 @@ function labelInset(n: ArchNode): number {
               height={n.h - 24}
             >
               <div class="node-label">
-                {badge && <span class="node-badge">{badge}</span>}
+                {(badge || n.optional) && (
+                  <span class="node-head">
+                    {badge && <span class="node-badge">{badge}</span>}
+                    {n.optional && <span class="node-tag">optional</span>}
+                  </span>
+                )}
                 <span class="node-title">{n.label}</span>
                 {n.sub && <span class="node-sub">{n.sub}</span>}
-                {n.containers && (
-                  <span class="node-chips">
-                    {n.containers.map((c) => (
-                      <span class={`node-chip${c.sidecar ? ' node-chip--sidecar' : ''}`}>
-                        {c.name}
-                      </span>
-                    ))}
+                {n.pod && (
+                  <span class="pod-template">
+                    <span class="pod-template-head">
+                      Pod{n.pod.note ? ` · ${n.pod.note}` : ''}
+                    </span>
+                    <span class="node-chips">
+                      {n.pod.containers.map((c) => (
+                        <span
+                          class={`node-chip${c.sidecar ? ' node-chip--sidecar' : ''}`}
+                        >
+                          {c.name}
+                        </span>
+                      ))}
+                    </span>
                   </span>
                 )}
                 {n.ports && (
-                  <span class="node-chips">
+                  <span class="node-chips node-chips--ports">
                     {n.ports.map((p) => (
                       <span class="node-chip node-chip--port">{p}</span>
                     ))}

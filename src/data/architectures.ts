@@ -6,21 +6,22 @@
  * scales them responsively to fit the container.
  *
  * Nodes are drawn as Kubernetes resources:
- *   deployment / statefulset / pod — workload cards with replica pod dots
- *   service                          — hexagon with port chips
- *   config                           — ConfigMap document (folded corner)
- *   crd                              — custom resource card
- *   user                             — actor outside the cluster
- *   process                          — plain process / binary (non-k8s)
- *   boundary                         — dashed group (namespace, cluster, kernel)
+ *   deployment / statefulset — workload cards with replica pod dots and an
+ *                              optional inner Pod template (containers)
+ *   service                  — hexagon with port chips
+ *   config                   — ConfigMap document (folded corner)
+ *   crd                      — custom resource card
+ *   user                     — actor outside the cluster
+ *   process                  — plain process / binary (non-k8s)
+ *   boundary                 — dashed group (namespace, cluster, kernel)
  *
+ * `optional: true` marks opt-in components (dashed outline + tag).
  * Every edge carries a protocol label (HTTPS, RESP, OTLP/gRPC, K8s API, …).
  */
 
 export type NodeKind =
   | 'deployment'
   | 'statefulset'
-  | 'pod'
   | 'service'
   | 'config'
   | 'crd'
@@ -34,6 +35,14 @@ export interface ArchContainer {
   sidecar?: boolean;
 }
 
+/** Pod template drawn inside a workload card. */
+export interface ArchPod {
+  /** Containers of the pod template. */
+  containers: ArchContainer[];
+  /** Extra hint shown next to the Pod head, e.g. 'shared netns'. */
+  note?: string;
+}
+
 export interface ArchNode {
   id: string;
   kind: NodeKind;
@@ -41,10 +50,12 @@ export interface ArchNode {
   sub?: string;
   /** Overrides the default kind badge (e.g. 'YAML' for a local policy file). */
   badge?: string;
+  /** Opt-in component: dashed outline + 'optional' tag. */
+  optional?: boolean;
   /** Replica pod dots for workload kinds. */
   replicas?: number;
-  /** Container chips for pod cards. */
-  containers?: ArchContainer[];
+  /** Pod template inside the workload card. */
+  pod?: ArchPod;
   /** Port chips for services, e.g. [':8080']. */
   ports?: string[];
   x: number;
@@ -88,24 +99,17 @@ export const lightrail: ArchDiagram = {
       label: 'Agent',
       sub: 'any framework · no SDK',
       replicas: 2,
+      pod: {
+        containers: [
+          { name: 'agent' },
+          { name: 'lightrail', sidecar: true },
+        ],
+        note: 'shared netns',
+      },
       x: 400,
-      y: 170,
+      y: 160,
       w: 260,
-      h: 128,
-    },
-    {
-      id: 'agentPod',
-      kind: 'pod',
-      label: 'agent-7d9f',
-      sub: 'shared netns · transparent capture',
-      containers: [
-        { name: 'agent' },
-        { name: 'lightrail', sidecar: true },
-      ],
-      x: 400,
-      y: 380,
-      w: 260,
-      h: 150,
+      h: 230,
     },
     {
       id: 'policy',
@@ -122,6 +126,7 @@ export const lightrail: ArchDiagram = {
       kind: 'statefulset',
       label: 'vault',
       sub: 'secrets · request-time',
+      optional: true,
       replicas: 1,
       x: 90,
       y: 400,
@@ -132,11 +137,12 @@ export const lightrail: ArchDiagram = {
       id: 'redis',
       kind: 'statefulset',
       label: 'redis',
-      sub: 'cache · inmem/redis/pebble',
+      sub: 'inmem · redis · pebble',
+      optional: true,
       replicas: 1,
-      x: 690,
+      x: 730,
       y: 190,
-      w: 210,
+      w: 200,
       h: 110,
     },
     {
@@ -144,10 +150,11 @@ export const lightrail: ArchDiagram = {
       kind: 'deployment',
       label: 'otel-collector',
       sub: 'traces · metrics',
+      optional: true,
       replicas: 1,
-      x: 690,
+      x: 730,
       y: 560,
-      w: 210,
+      w: 200,
       h: 110,
     },
     {
@@ -162,12 +169,15 @@ export const lightrail: ArchDiagram = {
     },
   ],
   edges: [
-    { from: 'agent', to: 'agentPod', label: 'K8s API · schedule', style: 'dashed' },
-    { from: 'policy', to: 'agentPod', label: 'volume · /etc/lightrail', style: 'dashed' },
-    { from: 'agentPod', to: 'vault', label: 'HTTPS · vault://' },
-    { from: 'agentPod', to: 'redis', label: 'RESP · :6379' },
-    { from: 'agentPod', to: 'external', label: 'HTTPS · HTTP/1.1 · allow/deny' },
-    { from: 'agentPod', to: 'otel', label: 'OTLP/gRPC · :4317', style: 'dotted' },
+    { from: 'policy', to: 'agent', label: 'volume', style: 'dashed' },
+    { from: 'agent', to: 'vault', label: 'vault://' },
+    { from: 'agent', to: 'redis', label: 'RESP' },
+    {
+      from: 'agent',
+      to: 'external',
+      label: 'HTTPS · HTTP/1.x · SSE/NDJSON · MCP',
+    },
+    { from: 'agent', to: 'otel', label: 'OTLP/gRPC · :4317', style: 'dotted' },
   ],
 };
 
@@ -365,6 +375,7 @@ export const gatex: ArchDiagram = {
       kind: 'config',
       label: 'tenant quotas',
       sub: 'tokens per tenant per day',
+      optional: true,
       x: 620,
       y: 520,
       w: 220,
@@ -375,6 +386,7 @@ export const gatex: ArchDiagram = {
       kind: 'deployment',
       label: 'otel-collector',
       sub: 'TTFT · hit rate · queue',
+      optional: true,
       replicas: 1,
       x: 900,
       y: 520,
